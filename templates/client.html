@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LAX Digital Signage 1.2</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#060d1a;font-family:'Exo 2',sans-serif}
+#display{width:100vw;height:100vh;position:relative;overflow:hidden}
+
+/* ── Zone utama: sisakan 17.5% bawah untuk bar+ticker ── */
+#zone-main{position:absolute;top:0;left:0;right:0;bottom:17.5%;z-index:10;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#080c14,#001133)}
+
+/* ── Players ── */
+#img-player{width:100%;height:100%;object-fit:contain;display:none}
+#video-player{width:100%;height:100%;object-fit:contain;display:none;background:#000}
+#yt-container{width:100%;height:100%;display:none;position:relative;background:#000;overflow:hidden}
+#yt-container iframe{width:100%;height:100%;border:none;pointer-events:none}
+#iframe-player{width:100%;height:100%;border:none;display:none;background:#000}
+#text-player{display:none;width:100%;height:100%;align-items:center;justify-content:center;padding:4%;text-align:center;flex-direction:column}
+.text-content{color:#fff;font-weight:700;text-shadow:0 0 40px rgba(0,153,255,.5);line-height:1.4}
+
+/* ── No content ── */
+#no-content{display:none;position:absolute;inset:0;background:linear-gradient(135deg,#060d1a,#001028);z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:2%}
+#no-content img{height:6%;opacity:.2;filter:grayscale(.6)}
+#no-content .nc-title{font-family:'Orbitron';font-size:2.2vw;font-weight:700;color:rgba(0,153,255,.35);letter-spacing:.3vw}
+#no-content .nc-sub{font-size:1.2vw;color:rgba(100,150,200,.3);letter-spacing:.2vw}
+#nc-clock{font-family:'Orbitron';font-size:4.8vw;font-weight:900;color:rgba(0,153,255,.25);letter-spacing:.4vw;margin-bottom:1%}
+
+/* ── Bottom bar: 9.5% tinggi, di atas ticker 8% ── */
+#bottom-bar{position:absolute;left:0;right:0;bottom:8%;height:9.5%;z-index:50;
+  background:linear-gradient(90deg,rgba(6,13,26,.97),rgba(10,22,40,.97));
+  border-top:1px solid rgba(0,153,255,.3);display:flex;align-items:stretch;
+  box-shadow:0 -0.3vh 2vh rgba(0,0,0,.8)}
+#bar-logo{width:9%;flex-shrink:0;padding:.5% 1%;border-right:1px solid rgba(0,153,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,153,255,.04)}
+#bar-logo img{height:55%;max-height:4vh}
+#bar-logo .brand{font-size:.55vw;letter-spacing:.1vw;color:rgba(0,153,255,.5);margin-top:4%;font-weight:600}
+#bar-datetime{width:14%;flex-shrink:0;padding:.5% 1%;border-right:1px solid rgba(0,153,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#bar-time{font-family:'Orbitron',sans-serif;font-size:2.1vw;font-weight:700;color:#00d4ff;line-height:1;letter-spacing:.2vw}
+#bar-ampm{font-family:'Orbitron',sans-serif;font-size:1.1vw;font-weight:700;color:#00d4ff;opacity:.7;letter-spacing:.1vw;min-height:1.3vw}
+#bar-date{font-size:.7vw;color:rgba(200,220,255,.45);margin-top:2%;text-align:center}
+#bar-weather{width:11%;flex-shrink:0;padding:.5% .8%;border-right:1px solid rgba(0,153,255,.2);display:flex;align-items:center;gap:4%}
+#weather-icon{font-size:2.2vw;line-height:1}
+.wtemp{font-size:1.7vw;font-weight:700;color:#ffdd44;font-family:'Orbitron'}
+.wcity{font-size:.65vw;color:rgba(200,220,255,.45)}
+.wdesc{font-size:.62vw;color:rgba(200,220,255,.35)}
+
+/* ── Saham: flex overflow hidden, rotate via JS ── */
+#bar-stocks{flex:1;padding:.5% 1%;display:flex;align-items:center;overflow:hidden;border-right:1px solid rgba(0,153,255,.2);position:relative}
+#stocks-viewport{width:100%;overflow:hidden;position:relative;height:100%;display:flex;align-items:center}
+#stocks-inner{display:flex;align-items:center;gap:1.8%;transition:transform .6s ease;white-space:nowrap}
+.st-item{text-align:center;flex-shrink:0}
+.st-sym{font-size:.7vw;color:rgba(200,220,255,.4);font-weight:600;letter-spacing:.05vw}
+.st-price{font-size:1.25vw;font-weight:700;font-family:'Orbitron'}
+.st-price.up{color:#00e676}.st-price.down{color:#ff5252}
+.st-chg{font-size:.68vw}.st-chg.up{color:#00e676}.st-chg.down{color:#ff5252}
+.st-sep{width:1px;height:55%;background:rgba(0,153,255,.18);flex-shrink:0;align-self:center}
+
+/* ── Ticker BESAR: 8% tinggi ── */
+#ticker-strip{position:absolute;bottom:0;left:0;right:0;height:8%;
+  background:linear-gradient(90deg,rgba(0,65,160,.95),rgba(0,120,220,.95),rgba(0,65,160,.95));
+  overflow:hidden;display:flex;align-items:center;z-index:51;
+  border-top:1px solid rgba(0,153,255,.35)}
+#ticker-label{flex-shrink:0;padding:0 1.2%;font-size:1.6vw;font-weight:700;letter-spacing:.12vw;
+  background:rgba(0,153,255,1);color:#fff;height:100%;display:flex;align-items:center;
+  text-transform:uppercase;white-space:nowrap;gap:.5vw}
+#ticker-wrap{flex:1;overflow:hidden;height:100%;display:flex;align-items:center}
+#ticker-track{white-space:nowrap;font-size:1.85vw;color:#fff;font-weight:600;
+  padding-left:100%;animation:tScroll 80s linear infinite;letter-spacing:.02vw}
+@keyframes tScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+
+/* ── Conn dot ── */
+#conn-dot{position:absolute;top:1%;left:.8%;z-index:100;width:.65vw;height:.65vw;border-radius:50%;background:#ff5252;box-shadow:0 0 .6vw #ff5252;transition:all .3s}
+#conn-dot.ok{background:#00e676;box-shadow:0 0 .6vw #00e676}
+
+/* ── Emergency ── */
+#em-overlay{display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;flex-direction:column}
+#em-overlay.show{display:flex;animation:emFl .5s ease infinite alternate}
+#em-msg{font-family:'Orbitron';font-size:5vw;font-weight:900;text-align:center;padding:4%;text-shadow:0 0 5vw currentColor;animation:emPl 1s ease infinite}
+#em-sub{font-size:1.8vw;font-weight:600;opacity:.82;text-align:center}
+@keyframes emFl{from{opacity:.88}to{opacity:1}}
+@keyframes emPl{from{transform:scale(1)}to{transform:scale(1.03)}}
+
+/* ══════════ LAYOUT TEMPLATES ══════════ */
+
+/* ── NEWS: kanan 15%, ticker besar, bottom bar disembunyikan ── */
+body.layout-news #zone-main{display:none}
+body.layout-news #bottom-bar{display:none!important}
+body.layout-news #ticker-strip{height:8%}
+body.layout-news #zone-news{display:flex!important}
+
+#zone-news{display:none;position:absolute;top:0;left:0;right:0;bottom:8%;z-index:10;flex-direction:column}
+#news-row{flex:1;display:flex;overflow:hidden}
+#news-main-area{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#080c14,#001133)}
+#news-main-area img,#news-main-area video{width:100%;height:100%;object-fit:cover}
+#news-main-area iframe{width:120%;height:120%;transform:scale(1.2);transform-origin:center;margin-top:-20%;margin-bottom:-20%}
+#news-main-text-div{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:4%;text-align:center}
+#news-right{width:15%;flex-shrink:0;background:linear-gradient(180deg,rgba(0,15,40,.97),rgba(0,8,28,.97));border-left:1px solid rgba(0,153,255,.2);display:flex;flex-direction:column;overflow:hidden}
+#news-clock-sec{padding:6% 5% 4%;border-bottom:1px solid rgba(0,153,255,.15);text-align:center;background:rgba(0,30,70,.3)}
+#news-clock{font-family:'Orbitron';font-size:2.4vw;font-weight:900;letter-spacing:.15vw;line-height:1}
+#news-ampm{font-family:'Orbitron';font-size:1.1vw;font-weight:700;opacity:.7;letter-spacing:.1vw;min-height:1.3vw}
+#news-date{font-size:.72vw;color:rgba(200,220,255,.5);margin-top:4%;line-height:1.6}
+#news-weather-sec{padding:4% 5%;border-bottom:1px solid rgba(0,153,255,.12);display:flex;align-items:center;gap:6%;background:rgba(0,20,55,.2)}
+#news-weather-icon{font-size:2.4vw;line-height:1}
+#news-weather-info .nwtemp{font-size:1.8vw;font-weight:900;color:#ffdd44;font-family:'Orbitron'}
+#news-weather-info .nwcity{font-size:.68vw;color:rgba(200,220,255,.5);margin-top:4%}
+#news-weather-info .nwdesc{font-size:.62vw;color:rgba(200,220,255,.4)}
+#news-stock-sec{padding:3% 5%;border-bottom:1px solid rgba(0,153,255,.1);flex-shrink:0}
+.ns-item{display:flex;align-items:center;justify-content:space-between;padding:2% 0;border-bottom:1px solid rgba(0,153,255,.07)}
+.ns-item:last-child{border:none}
+.ns-sym{font-size:.72vw;font-weight:700;color:rgba(200,220,255,.7)}
+.ns-price{font-size:.85vw;font-weight:700;font-family:'Orbitron'}
+.ns-price.up{color:#00e676}.ns-price.down{color:#ff5252}
+.ns-chg{font-size:.65vw}.ns-chg.up{color:#00e676}.ns-chg.down{color:#ff5252}
+#news-social-sec{flex:1;overflow:hidden;display:flex;flex-direction:column;padding:3% 4%}
+#news-social-sec .ns-title{font-size:.62vw;letter-spacing:.12vw;font-weight:700;color:rgba(0,153,255,.5);text-transform:uppercase;margin-bottom:4%}
+#news-fb-embed,#news-tw-embed{flex:1;overflow:hidden;border-radius:5px}
+#news-fb-embed iframe,#news-tw-embed iframe{width:100%;height:100%;border:none;border-radius:5px}
+
+/* ── MADING ── */
+body.layout-mading #zone-main{display:none}
+#zone-mading{display:none;position:absolute;top:0;left:0;right:0;bottom:17.5%;z-index:10;grid-template-columns:66% 34%;grid-template-rows:50% 50%;gap:.3%;background:#000;padding:.3%}
+body.layout-mading #zone-mading{display:grid}
+.mading-cell{background:linear-gradient(135deg,#080c14,#001133);border-radius:.5%;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
+.mading-cell:first-child{grid-row:1/3}
+.mading-label{position:absolute;top:2%;left:2%;font-size:.7vw;font-weight:700;letter-spacing:.15vw;text-transform:uppercase;color:rgba(0,200,255,.5);background:rgba(0,0,0,.5);padding:.3% .8%;border-radius:2vw;z-index:2}
+.mading-cell img,.mading-cell video{width:100%;height:100%;object-fit:contain}
+.mading-cell iframe{width:100%;height:100%;border:none}
+
+/* ── 8 ZONE ── */
+body.layout-8zone #zone-main{display:none}
+#zone-8zone{display:none;position:absolute;top:0;left:0;right:0;bottom:17.5%;z-index:10;grid-template-columns:repeat(4,25%);grid-template-rows:50% 50%;gap:.25%;background:#000;padding:.25%}
+body.layout-8zone #zone-8zone{display:grid}
+.zone8-cell{background:linear-gradient(135deg,#060d1a,#001028);border-radius:.5%;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
+.zone8-cell img,.zone8-cell video{width:100%;height:100%;object-fit:cover}
+.zone8-cell iframe{width:100%;height:100%;border:none}
+.zone8-idx{position:absolute;top:3%;left:3%;font-size:.65vw;font-family:'Orbitron';color:rgba(0,200,255,.35);font-weight:700;z-index:2}
+
+/* ── HORIZONTAL ── */
+body.layout-horizontal #zone-main{display:none}
+#zone-horizontal{display:none;position:absolute;top:0;left:0;right:0;bottom:17.5%;z-index:10;flex-direction:row;gap:.3%;background:#000;padding:.3%}
+body.layout-horizontal #zone-horizontal{display:flex}
+#hz-main{width:65%;background:linear-gradient(135deg,#080c14,#001133);border-radius:.5%;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#hz-side{flex:1;display:flex;flex-direction:column;gap:.3%}
+#hz-side-top,#hz-side-bot{flex:1;background:linear-gradient(135deg,#060d1a,#001028);border-radius:.5%;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#hz-main img,#hz-main video,#hz-side-top img,#hz-side-top video,#hz-side-bot img,#hz-side-bot video{width:100%;height:100%;object-fit:contain}
+#hz-main iframe,#hz-side-top iframe,#hz-side-bot iframe{width:100%;height:100%;border:none}
+
+/* ── VERTICAL ── */
+body.layout-vertical #zone-main{display:none}
+#zone-vertical{display:none;position:absolute;top:0;left:0;right:0;bottom:17.5%;z-index:10;flex-direction:column;gap:.3%;background:#000;padding:.3%}
+body.layout-vertical #zone-vertical{display:flex}
+#vt-main{height:62%;background:linear-gradient(135deg,#080c14,#001133);border-radius:.5%;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#vt-bottom{flex:1;display:flex;flex-direction:row;gap:.3%}
+#vt-bot-left,#vt-bot-right{flex:1;background:linear-gradient(135deg,#060d1a,#001028);border-radius:.5%;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#vt-main img,#vt-main video,#vt-bot-left img,#vt-bot-left video,#vt-bot-right img,#vt-bot-right video{width:100%;height:100%;object-fit:contain}
+#vt-main iframe,#vt-bot-left iframe,#vt-bot-right iframe{width:100%;height:100%;border:none}
+
+.fade-in{animation:fadeIn .45s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+<div id="display">
+  <div id="conn-dot"></div>
+
+  <div id="zone-main">
+    <img id="img-player" alt="">
+    <video id="video-player" playsinline></video>
+    <div id="yt-container"><iframe id="yt-player" allow="autoplay;encrypted-media"></iframe></div>
+    <iframe id="iframe-player"></iframe>
+    <div id="text-player"><div class="text-content" id="text-content"></div></div>
+  </div>
+
+  <div id="zone-news">
+    <div id="news-row">
+      <div id="news-main-area">
+        <img id="nm-img" style="display:none" alt="">
+        <video id="nm-vid" style="display:none" playsinline></video>
+        <iframe id="nm-fr" style="display:none"></iframe>
+        <div id="news-main-text-div" style="display:none"></div>
+      </div>
+      <div id="news-right">
+        <div id="news-clock-sec">
+          <div id="news-clock" style="color:#00d4ff">00:00</div>
+          <div id="news-ampm" style="color:#00d4ff"></div>
+          <div id="news-date">Minggu, 1 Januari 2025</div>
+        </div>
+        <div id="news-weather-sec">
+          <div id="news-weather-icon">🌤️</div>
+          <div id="news-weather-info">
+            <div class="nwtemp" id="nwtemp">--°C</div>
+            <div class="nwcity" id="nwcity">Jakarta, ID</div>
+            <div class="nwdesc" id="nwdesc">--</div>
+          </div>
+        </div>
+        <div id="news-stock-sec"></div>
+        <div id="news-social-sec">
+          <div class="ns-title">Social Media</div>
+          <div id="news-fb-embed"></div>
+          <div id="news-tw-embed"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="zone-mading">
+    <div class="mading-cell" id="mading-0"><div class="mading-label">UTAMA</div></div>
+    <div class="mading-cell" id="mading-1"><div class="mading-label">INFO 1</div></div>
+    <div class="mading-cell" id="mading-2"><div class="mading-label">INFO 2</div></div>
+  </div>
+
+  <div id="zone-8zone">
+    <div class="zone8-cell" id="z8-0"><div class="zone8-idx">1</div></div>
+    <div class="zone8-cell" id="z8-1"><div class="zone8-idx">2</div></div>
+    <div class="zone8-cell" id="z8-2"><div class="zone8-idx">3</div></div>
+    <div class="zone8-cell" id="z8-3"><div class="zone8-idx">4</div></div>
+    <div class="zone8-cell" id="z8-4"><div class="zone8-idx">5</div></div>
+    <div class="zone8-cell" id="z8-5"><div class="zone8-idx">6</div></div>
+    <div class="zone8-cell" id="z8-6"><div class="zone8-idx">7</div></div>
+    <div class="zone8-cell" id="z8-7"><div class="zone8-idx">8</div></div>
+  </div>
+
+  <div id="zone-horizontal"><div id="hz-main"></div><div id="hz-side"><div id="hz-side-top"></div><div id="hz-side-bot"></div></div></div>
+  <div id="zone-vertical"><div id="vt-main"></div><div id="vt-bottom"><div id="vt-bot-left"></div><div id="vt-bot-right"></div></div></div>
+
+  <div id="bottom-bar">
+    <div id="bar-logo"><img src="/static/images/lax_logo.png" alt="LTI"><div class="brand">DIGITAL SIGNAGE</div></div>
+    <div id="bar-datetime">
+      <div id="bar-time">00:00</div>
+      <div id="bar-ampm"></div>
+      <div id="bar-date">Memuat...</div>
+    </div>
+    <div id="bar-weather">
+      <div id="weather-icon">🌤️</div>
+      <div><div class="wtemp" id="wtemp">--°C</div><div class="wcity" id="wcity">Jakarta</div><div class="wdesc" id="wdesc">--</div></div>
+    </div>
+    <div id="bar-stocks">
+      <div id="stocks-viewport">
+        <div id="stocks-inner"><div style="font-size:.8vw;color:rgba(200,220,255,.2)">Memuat saham...</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ticker-strip">
+    <div id="ticker-label">📡 BERITA</div>
+    <div id="ticker-wrap"><div id="ticker-track">Memuat berita terkini...</div></div>
+  </div>
+
+  <div id="no-content">
+    <div id="nc-clock">--:--</div>
+    <img src="/static/images/lax_logo.png" alt="LTI">
+    <div class="nc-title">TIDAK ADA KONTEN</div>
+    <div class="nc-sub">Di luar jam tayang yang dikonfigurasi</div>
+  </div>
+
+  <div id="em-overlay">
+    <div id="em-msg">⚠️ EMERGENCY</div>
+    <div id="em-sub"></div>
+    <button onclick="dismissEm()" style="margin-top:24px;padding:9px 22px;border-radius:9px;border:2px solid #fff;background:transparent;color:#fff;font-size:1.4vw;cursor:pointer;font-family:'Orbitron'">DISMISS</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+// ── Identity ──────────────────────────────────────────────
+let clientId=localStorage.getItem('lax_cid');
+if(!clientId){clientId='c_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);localStorage.setItem('lax_cid',clientId)}
+let clientName=localStorage.getItem('lax_cname');
+if(!clientName){clientName=prompt('Nama display ini (Lobby/Kasir/Ruang Tunggu):')||'Display';localStorage.setItem('lax_cname',clientName)}
+
+// ── State ─────────────────────────────────────────────────
+let playlist=[], curIdx=0, slideTimer=null;
+let settings={clock_color:'#00d4ff',clock_format:'HH:mm'};
+let volume=70, currentTemplate='ticker-bottom';
+let _hasSchedule=false, _playlistKey='', _heartbeatTimer=null;
+
+// ── Saham rotating state ──────────────────────────────────
+let _stockItems=[], _stockPage=0, _stockTimer=null;
+const STOCK_PAGE_INTERVAL=5000; // ganti grup saham tiap 5 detik
+
+// ── Socket ────────────────────────────────────────────────
+const socket=io();
+socket.on('connect',()=>{
+  document.getElementById('conn-dot').classList.add('ok');
+  _playlistKey='';
+  socket.emit('client_register',{id:clientId,name:clientName,screen_width:screen.width,screen_height:screen.height});
+});
+socket.on('disconnect',()=>document.getElementById('conn-dot').classList.remove('ok'));
+socket.on('registered',d=>{
+  currentTemplate=d.template||'ticker-bottom'; volume=d.volume||70;
+  const keys=['clock_color','clock_format','bg_image','bg_gradient','bg_opacity',
+    'rss_url','custom_rss','running_text','ticker_speed',
+    'ticker_show_rss_url','ticker_show_custom_rss','ticker_show_running'];
+  keys.forEach(k=>{ if(d[k]!==undefined) settings[k]=d[k]; });
+  applyTemplate(currentTemplate); applyClockColor(); applySettings();
+  loadSchedules();
+  if(_heartbeatTimer) clearInterval(_heartbeatTimer);
+  _heartbeatTimer=setInterval(()=>socket.emit('client_heartbeat',{id:clientId}),10000);
+});
+socket.on('content_update',()=>{_playlistKey='';loadSchedules(true)});
+socket.on('schedule_update',()=>{_playlistKey='';loadSchedules(true)});
+socket.on('settings_update',s=>{Object.keys(s).forEach(k=>settings[k]=s[k]);applySettings()});
+socket.on('set_template',d=>{currentTemplate=d.template;applyTemplate(d.template)});
+socket.on('reload',()=>location.reload());
+socket.on('set_volume',d=>{volume=d.volume;applyVolume()});
+socket.on('emergency',showEmergency);
+
+// ── Template ──────────────────────────────────────────────
+function applyTemplate(tmpl){
+  document.body.className='layout-'+tmpl; currentTemplate=tmpl;
+  ['zone-news','zone-mading','zone-8zone','zone-horizontal','zone-vertical'].forEach(z=>{
+    const el=document.getElementById(z); if(el) el.style.display='none';
+  });
+  if(tmpl==='news') document.getElementById('zone-news').style.display='flex';
+  else if(tmpl==='mading') document.getElementById('zone-mading').style.display='grid';
+  else if(tmpl==='8zone') document.getElementById('zone-8zone').style.display='grid';
+  else if(tmpl==='horizontal') document.getElementById('zone-horizontal').style.display='flex';
+  else if(tmpl==='vertical') document.getElementById('zone-vertical').style.display='flex';
+  loadSocial();
+}
+
+// ── Schedule → Playlist ───────────────────────────────────
+async function loadSchedules(forceRestart){
+  try{
+    const r=await fetch('/api/schedules?client_id='+encodeURIComponent(clientId));
+    const schedules=await r.json();
+    _hasSchedule=schedules.length>0;
+    const wib=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}));
+    const dow=wib.getDay(), hhmm=wib.getHours()*60+wib.getMinutes();
+    let active=[];
+    for(const s of schedules){
+      const days=s.days||'1111111';
+      if(days[dow]!=='1') continue;
+      const[sh,sm]=(s.time_start||'00:00').split(':').map(Number);
+      const[eh,em]=(s.time_end||'23:59').split(':').map(Number);
+      if(hhmm>=sh*60+sm && hhmm<=eh*60+em) active=active.concat(s.items||[]);
+    }
+    if(_hasSchedule&&!active.length){showNoContent(true);return}
+    if(!_hasSchedule){
+      const cr=await fetch('/api/content?client_id='+encodeURIComponent(clientId));
+      active=await cr.json();
+    }
+    const newList=active.filter(i=>parseInt(i.active,10)!==0);
+    if(!newList.length){showNoContent(true);return}
+    const newKey=newList.map(i=>i.id+':'+i.duration).join('|');
+    if(!forceRestart&&newKey===_playlistKey&&playlist.length>0&&slideTimer!==null){showNoContent(false);return}
+    _playlistKey=newKey; playlist=newList;
+    showNoContent(false); showSlide(0);
+  }catch(e){console.error('[LAX]',e)}
+}
+function showNoContent(show){
+  const el=document.getElementById('no-content');
+  el.style.display=show?'flex':'none';
+  if(show){clearTimeout(slideTimer);hideAllPlayers()}
+}
+
+// ── Slide engine ──────────────────────────────────────────
+function hideAllPlayers(){
+  ['img-player','video-player','yt-container','iframe-player','text-player',
+   'nm-img','nm-vid','nm-fr','news-main-text-div'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.style.display='none';
+  });
+}
+function showSlide(idx){
+  if(!playlist.length) return;
+  clearTimeout(slideTimer);
+  const item=playlist[idx]; curIdx=idx;
+  const data=typeof item.data==='string'?JSON.parse(item.data||'{}'):(item.data||{});
+  const durSec=parseInt(item.duration,10);
+  const dur=(durSec>0?durSec:10)*1000;
+  if(currentTemplate==='news') renderNews(item,data,dur);
+  else if(currentTemplate==='mading') renderMading(idx);
+  else if(currentTemplate==='8zone') renderEightZone(idx);
+  else if(currentTemplate==='horizontal') renderHorizontal(idx);
+  else if(currentTemplate==='vertical') renderVertical(idx);
+  else renderDefault(item,data,dur);
+}
+function nextSlide(){showSlide((curIdx+1)%playlist.length)}
+
+function renderDefault(item,data,dur){
+  hideAllPlayers();
+  const zone=document.getElementById('zone-main');
+  zone.classList.remove('fade-in'); void zone.offsetWidth; zone.classList.add('fade-in');
+  switch(item.type){
+    case 'image':{const el=document.getElementById('img-player');el.src=data.url||'';el.style.display='block';slideTimer=setTimeout(nextSlide,dur);break}
+    case 'video':{const el=document.getElementById('video-player');el.src=data.url||'';el.style.display='block';el.volume=volume/100;el.muted=false;el.currentTime=0;el.play().catch(()=>{});
+      el.onloadedmetadata=()=>{clearTimeout(slideTimer);const vDur=el.duration>0?el.duration*1000:dur;slideTimer=setTimeout(nextSlide,vDur)};
+      el.onended=()=>{clearTimeout(slideTimer);nextSlide()};slideTimer=setTimeout(nextSlide,dur);break}
+    case 'youtube':{renderYT(document.getElementById('yt-container'),document.getElementById('yt-player'),data.url||'',dur);break}
+    case 'rss':case 'web':{const el=document.getElementById('iframe-player');el.src=data.url||'';el.style.display='block';slideTimer=setTimeout(nextSlide,dur);break}
+    case 'text':{const tp=document.getElementById('text-player');const tc=document.getElementById('text-content');tc.textContent=data.text||'';tc.style.fontSize=(data.fontSize||'4')+'vw';tc.style.color=data.color||'#fff';tp.style.display='flex';slideTimer=setTimeout(nextSlide,dur);break}
+  }
+}
+
+function ytId(url){const m=url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);return m?m[1]:null}
+function ytUnmute(iframe,retries=8){
+  try{iframe.contentWindow.postMessage(JSON.stringify({event:'command',func:'unMute',args:[]}),'*');
+    iframe.contentWindow.postMessage(JSON.stringify({event:'command',func:'setVolume',args:[Math.round(volume)]}),'*')}catch(e){}
+  if(retries>0) setTimeout(()=>ytUnmute(iframe,retries-1),1500);
+}
+function renderYT(container,iframe,url,dur){
+  hideAllPlayers();
+  const id=ytId(url); if(!id){slideTimer=setTimeout(nextSlide,dur);return}
+  iframe.src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&rel=0&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+  container.style.display='block';
+  iframe.onload=()=>setTimeout(()=>ytUnmute(iframe),1500);
+  slideTimer=setTimeout(nextSlide,dur);
+}
+function applyVolume(){
+  const v=document.getElementById('video-player');if(v){v.volume=volume/100;v.muted=volume===0}
+  const yt=document.getElementById('yt-player');if(yt){try{yt.contentWindow.postMessage(JSON.stringify({event:'command',func:'setVolume',args:[Math.round(volume)]}),'*')}catch(e){}}
+}
+
+function renderNews(item,data,dur){
+  const nmImg=document.getElementById('nm-img'),nmVid=document.getElementById('nm-vid'),nmFr=document.getElementById('nm-fr'),nmTxt=document.getElementById('news-main-text-div');
+  [nmImg,nmVid,nmFr,nmTxt].forEach(e=>e.style.display='none');
+  if(item.type==='image'){nmImg.src=data.url||'';nmImg.style.display='block'}
+  else if(item.type==='video'){nmVid.src=data.url||'';nmVid.style.display='block';nmVid.volume=volume/100;nmVid.play().catch(()=>{})}
+  else if(item.type==='youtube'){const id=ytId(data.url||'');if(id){nmFr.src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&rel=0&modestbranding=1&enablejsapi=1`;nmFr.onload=()=>setTimeout(()=>ytUnmute(nmFr),1500);nmFr.style.display='block'}}
+  else if(item.type==='text'){nmTxt.style.display='flex';nmTxt.innerHTML=`<div style="font-size:${data.fontSize||'3'}vw;font-weight:700;color:${data.color||'#fff'};text-align:center">${data.text||''}</div>`}
+  else{nmFr.src=data.url||'';nmFr.style.display='block'}
+  slideTimer=setTimeout(nextSlide,dur);
+}
+
+function renderMading(startIdx){
+  ['mading-0','mading-1','mading-2'].forEach((cid,ci)=>{
+    const cell=document.getElementById(cid);if(!cell)return;
+    const label=cell.querySelector('.mading-label');cell.innerHTML='';if(label)cell.appendChild(label);
+    cell._isMainCell=(ci===0);
+    const item=playlist[(startIdx+ci)%playlist.length];if(!item)return;
+    renderCellContent(cell,item,typeof item.data==='string'?JSON.parse(item.data||'{}'):(item.data||{}));
+  });
+  slideTimer=setTimeout(()=>showSlide((startIdx+1)%playlist.length),(playlist[startIdx]?.duration||10)*1000);
+}
+function renderEightZone(startIdx){
+  for(let i=0;i<8;i++){
+    const cell=document.getElementById('z8-'+i);if(!cell)continue;
+    const idx=cell.querySelector('.zone8-idx');cell.innerHTML='';if(idx)cell.appendChild(idx);
+    cell._isMainCell=(i===0);
+    const item=playlist[(startIdx+i)%playlist.length];if(!item)continue;
+    renderCellContent(cell,item,typeof item.data==='string'?JSON.parse(item.data||'{}'):(item.data||{}));
+  }
+  slideTimer=setTimeout(()=>showSlide((startIdx+1)%playlist.length),(playlist[startIdx]?.duration||10)*1000);
+}
+function renderHorizontal(startIdx){
+  [['hz-main',0],['hz-side-top',1],['hz-side-bot',2]].forEach(([cid,off])=>{
+    const cell=document.getElementById(cid);if(!cell)return;cell.innerHTML='';
+    cell._isMainCell=(cid==='hz-main');
+    const item=playlist[(startIdx+off)%playlist.length];if(!item)return;
+    renderCellContent(cell,item,typeof item.data==='string'?JSON.parse(item.data||'{}'):(item.data||{}));
+  });
+  slideTimer=setTimeout(()=>showSlide((startIdx+1)%playlist.length),(playlist[startIdx]?.duration||10)*1000);
+}
+function renderVertical(startIdx){
+  [['vt-main',0],['vt-bot-left',1],['vt-bot-right',2]].forEach(([cid,off])=>{
+    const cell=document.getElementById(cid);if(!cell)return;cell.innerHTML='';
+    cell._isMainCell=(cid==='vt-main');
+    const item=playlist[(startIdx+off)%playlist.length];if(!item)return;
+    renderCellContent(cell,item,typeof item.data==='string'?JSON.parse(item.data||'{}'):(item.data||{}));
+  });
+  slideTimer=setTimeout(()=>showSlide((startIdx+1)%playlist.length),(playlist[startIdx]?.duration||10)*1000);
+}
+function renderCellContent(cell,item,data){
+  if(item.type==='image'){const img=document.createElement('img');img.src=data.url||'';img.style.cssText='width:100%;height:100%;object-fit:contain';cell.appendChild(img)}
+  else if(item.type==='video'){const vid=document.createElement('video');vid.src=data.url||'';vid.autoplay=true;vid.loop=true;vid.muted=!cell._isMainCell;vid.volume=cell._isMainCell?(volume/100):0;vid.playsinline=true;vid.style.cssText='width:100%;height:100%;object-fit:contain;background:#000';cell.appendChild(vid);vid.play().catch(()=>{})}
+  else if(item.type==='youtube'){const id=ytId(data.url||'');if(id){const fr=document.createElement('iframe');fr.src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&rel=0&modestbranding=1&enablejsapi=1`;fr.allow='autoplay;encrypted-media';fr.style.cssText='width:100%;height:100%;border:none';if(cell._isMainCell)fr.onload=()=>setTimeout(()=>ytUnmute(fr),1500);cell.appendChild(fr)}}
+  else if(item.type==='text'){const d=document.createElement('div');d.style.cssText=`font-size:2vw;font-weight:700;color:${data.color||'#fff'};text-align:center;padding:5%`;d.textContent=data.text||'';cell.appendChild(d)}
+  else if(item.type==='rss'||item.type==='web'){const fr=document.createElement('iframe');fr.src=data.url||'';fr.style.cssText='width:100%;height:100%;border:none';cell.appendChild(fr)}
+}
+
+// ── Clocks ────────────────────────────────────────────────
+const MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const DAYS=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const MONTHS_S=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function getWIB(){return new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jakarta'}))}
+function fmtTime(wib){
+  const h=wib.getHours(),m=wib.getMinutes(),s=wib.getSeconds();
+  const fmt=settings.clock_format||'HH:mm';
+  const is12=fmt.includes('A'),withSec=fmt.includes('ss');
+  let dh=h,ampm='';if(is12){ampm=h<12?'AM':'PM';dh=h%12||12}
+  return{time:`${String(dh).padStart(2,'0')}:${String(m).padStart(2,'0')}${withSec?':'+String(s).padStart(2,'0'):''}`,ampm:is12?ampm:''};
+}
+function updateClock(){
+  const wib=getWIB();const{time,ampm}=fmtTime(wib);const col=settings.clock_color||'#00d4ff';
+  // bottom bar
+  const te=document.getElementById('bar-time');const ae=document.getElementById('bar-ampm');
+  if(te){te.textContent=time;te.style.color=col}
+  if(ae){ae.textContent=ampm;ae.style.color=col}
+  const de=document.getElementById('bar-date');
+  if(de) de.textContent=`${DAYS[wib.getDay()]}, ${wib.getDate()} ${MONTHS[wib.getMonth()]} ${wib.getFullYear()}`;
+  // news panel
+  const nc=document.getElementById('news-clock');const na=document.getElementById('news-ampm');
+  if(nc){nc.textContent=time;nc.style.color=col}
+  if(na){na.textContent=ampm;na.style.color=col}
+  const nd=document.getElementById('news-date');
+  if(nd) nd.textContent=`${DAYS[wib.getDay()]}, ${wib.getDate()} ${MONTHS_S[wib.getMonth()]} ${wib.getFullYear()}`;
+  // no-content clock
+  const ncc=document.getElementById('nc-clock');
+  if(ncc){ncc.textContent=time;ncc.style.color=(col||'#00d4ff').replace(/ff(?=[^f]|$)/,'22')}
+}
+setInterval(updateClock,1000); updateClock();
+function applyClockColor(){
+  const col=settings.clock_color||'#00d4ff';
+  ['bar-time','bar-ampm','news-clock','news-ampm'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.color=col});
+}
+
+// ── Weather ───────────────────────────────────────────────
+async function loadWeather(){
+  try{
+    const city=settings.weather_city||'Jakarta';
+    const r=await fetch(`https://wttr.in/${encodeURIComponent(city)}?format=j1`);
+    const d=await r.json();const cur=d.current_condition[0];
+    const desc=(cur.weatherDesc[0].value||'').toLowerCase();
+    const icon=desc.includes('thunder')?'⛈️':desc.includes('rain')||desc.includes('drizzle')?'🌧️':desc.includes('cloud')||desc.includes('overcast')?'⛅':cur.temp_C>34?'🌡️':'☀️';
+    const temp=cur.temp_C+'°C', city2=city+', '+(settings.weather_country||'ID'), dsc=(cur.weatherDesc[0].value||'').substring(0,16);
+    document.getElementById('wtemp').textContent=temp;
+    document.getElementById('wcity').textContent=city;
+    document.getElementById('wdesc').textContent=dsc;
+    document.getElementById('weather-icon').textContent=icon;
+    const ni=document.getElementById('nwtemp');if(ni)ni.textContent=temp;
+    const nc2=document.getElementById('nwcity');if(nc2)nc2.textContent=city2;
+    const nd2=document.getElementById('nwdesc');if(nd2)nd2.textContent=dsc;
+    const ni2=document.getElementById('news-weather-icon');if(ni2)ni2.textContent=icon;
+  }catch(e){}
+}
+loadWeather(); setInterval(loadWeather,600000);
+
+// ── Stocks dengan rotasi otomatis ─────────────────────────
+const MOCK_ST={BBCA:{p:8750,c:1.2},TLKM:{p:3980,c:-0.4},ASII:{p:5200,c:0.8},BMRI:{p:6750,c:-1.1},
+  BBRI:{p:4320,c:0.3},UNVR:{p:2150,c:-0.7},GOTO:{p:89,c:2.1},BREN:{p:5600,c:0.5},
+  PGAS:{p:1620,c:0.6},ANTM:{p:1850,c:-0.9},INDF:{p:7200,c:0.4},SMGR:{p:4400,c:-0.3}};
+
+function buildStockHTML(sym){
+  const s=sym.replace('.JK','');
+  const m=MOCK_ST[s]||{p:Math.floor(1000+Math.random()*9000),c:((Math.random()-.5)*4)};
+  const up=m.c>=0;
+  return `<div class="st-item"><div class="st-sym">${s}</div><div class="st-price ${up?'up':'down'}">${m.p.toLocaleString('id-ID')}</div><div class="st-chg ${up?'up':'down'}">${up?'▲':'▼'}${Math.abs(m.c).toFixed(1)}%</div></div>`;
+}
+
+function loadStocks(){
+  const syms=(settings.stock_symbols||'BBCA,TLKM,ASII,BMRI').split(',').map(s=>s.trim()).filter(Boolean);
+  _stockItems=syms;
+  _stockPage=0;
+  renderStockPage();
+  // clear previous timer
+  if(_stockTimer) clearInterval(_stockTimer);
+  // only rotate if more stocks than viewport can show
+  _stockTimer=setInterval(rotateStocks, STOCK_PAGE_INTERVAL);
+  // news panel: show all
+  const ns=document.getElementById('news-stock-sec');
+  if(ns) ns.innerHTML=syms.map(sym=>{
+    const s=sym.replace('.JK','');const m=MOCK_ST[s]||{p:1000,c:0};const up=m.c>=0;
+    return`<div class="ns-item"><span class="ns-sym">${s}</span><span class="ns-price ${up?'up':'down'}">${m.p.toLocaleString('id-ID')}</span><span class="ns-chg ${up?'up':'down'}">${up?'▲':'▼'}${Math.abs(m.c).toFixed(1)}%</span></div>`;
+  }).join('');
+}
+
+function renderStockPage(){
+  const inner=document.getElementById('stocks-inner');
+  if(!inner||!_stockItems.length) return;
+  // Calculate how many fit: measure viewport width vs single item width
+  const viewport=document.getElementById('stocks-viewport');
+  if(!viewport) return;
+  const vw=viewport.clientWidth;
+  // Each stock item approx 6.5% vw wide + 1.8% gap ≈ 8.3% vw
+  // Use character of vw: ~8.3% of viewport width per item
+  const itemW=Math.max(60, vw*0.083);
+  const sepW=Math.max(4, vw*0.018);
+  const maxItems=Math.max(1, Math.floor(vw/(itemW+sepW)));
+  const total=_stockItems.length;
+  // Build visible items for this page
+  const pageItems=[];
+  for(let i=0;i<maxItems;i++){
+    pageItems.push(_stockItems[(_stockPage*maxItems+i)%total]);
+  }
+  // If all fit, show all, disable rotation
+  if(total<=maxItems){
+    inner.innerHTML=_stockItems.map((s,i)=>buildStockHTML(s)+(i<_stockItems.length-1?'<div class="st-sep"></div>':'')).join('');
+    return;
+  }
+  // Animate slide out then in
+  inner.style.transition='opacity .4s ease';
+  inner.style.opacity='0';
+  setTimeout(()=>{
+    inner.innerHTML=pageItems.map((s,i)=>buildStockHTML(s)+(i<pageItems.length-1?'<div class="st-sep"></div>':'')).join('');
+    inner.style.opacity='1';
+  },400);
+}
+
+function rotateStocks(){
+  if(!_stockItems.length) return;
+  const viewport=document.getElementById('stocks-viewport');
+  if(!viewport) return;
+  const vw=viewport.clientWidth;
+  const itemW=Math.max(60,vw*0.083);const sepW=Math.max(4,vw*0.018);
+  const maxItems=Math.max(1,Math.floor(vw/(itemW+sepW)));
+  if(_stockItems.length<=maxItems) return; // semua muat, tidak perlu rotasi
+  const totalPages=Math.ceil(_stockItems.length/maxItems);
+  _stockPage=(_stockPage+1)%totalPages;
+  renderStockPage();
+}
+
+loadStocks(); setInterval(loadStocks,60000);
+
+// ── Ticker RSS ────────────────────────────────────────────
+async function fetchRssViaProxy(url){
+  try{const r=await fetch('/api/rss_proxy?url='+encodeURIComponent(url));const d=await r.json();if(d.success&&d.items.length)return d.items}catch(e){}
+  return [];
+}
+async function loadTicker(){
+  try{
+    const track=document.getElementById('ticker-track');if(!track)return;
+    let parts=[];
+    if(settings.ticker_show_rss_url==='1'||settings.ticker_show_rss_url===1){
+      const url=settings.rss_url||'https://www.antaranews.com/rss/terkini.xml';
+      const items=await fetchRssViaProxy(url);
+      items.forEach(i=>{const text=i.description&&i.description.trim()?i.description:i.title;if(text)parts.push('◆ '+text.trim())});
+    }
+    if(settings.ticker_show_custom_rss==='1'||settings.ticker_show_custom_rss===1){
+      const url=settings.custom_rss;
+      if(url&&url.trim()){const items=await fetchRssViaProxy(url);items.forEach(i=>{const text=i.description&&i.description.trim()?i.description:i.title;if(text)parts.push('◆ '+text.trim())})}
+    }
+    if(settings.ticker_show_running==='1'||settings.ticker_show_running===1){
+      const txt=(settings.running_text||'').trim();
+      if(txt)parts.push('▶ '+txt.split('\n').join(' '));
+    }
+    if(!parts.length){
+      const url=settings.rss_url||'https://www.antaranews.com/rss/terkini.xml';
+      const items=await fetchRssViaProxy(url);
+      items.forEach(i=>{const text=i.description||i.title;if(text)parts.push('◆ '+text.trim())});
+    }
+    if(parts.length){
+      const text=parts.join('    ');
+      track.textContent=text;
+      const spd=parseInt(settings.ticker_speed||80);
+      track.style.animationDuration=Math.max(20,text.length/(spd/10))+'s';
+    }
+  }catch(e){console.warn('[LAX] ticker:',e)}
+}
+loadTicker(); setInterval(loadTicker,300000);
+
+// ── Social ────────────────────────────────────────────────
+function loadSocial(){
+  if(currentTemplate!=='news') return;
+  const fbDiv=document.getElementById('news-fb-embed');
+  const twDiv=document.getElementById('news-tw-embed');
+  if(fbDiv&&settings.facebook_page)
+    fbDiv.innerHTML=`<iframe src="https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(settings.facebook_page)}&tabs=timeline&width=280&height=200&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false" width="280" height="200" style="border:none;overflow:hidden;border-radius:6px" scrolling="no" frameborder="0" allowfullscreen allow="autoplay;clipboard-write;encrypted-media;picture-in-picture;web-share"></iframe>`;
+  if(twDiv&&settings.twitter_widget){
+    twDiv.innerHTML=settings.twitter_widget;
+    twDiv.querySelectorAll('script').forEach(s=>{const ns=document.createElement('script');ns.src=s.src;ns.text=s.textContent;document.head.appendChild(ns)});
+  }
+}
+
+// ── Emergency ─────────────────────────────────────────────
+function showEmergency(data){
+  const ov=document.getElementById('em-overlay');
+  if(data.signal===5||String(data.signal)==='5'){ov.classList.remove('show');return}
+  ov.style.background=data.color+'cc';ov.style.color='#fff';
+  document.getElementById('em-msg').textContent=data.message;
+  document.getElementById('em-sub').textContent='Signal '+data.signal+' — '+data.label;
+  ov.classList.add('show');if(data.signal>2)setTimeout(dismissEm,60000);
+}
+function dismissEm(){document.getElementById('em-overlay').classList.remove('show')}
+
+// ── Background & Settings ─────────────────────────────────
+const ALL_BG_ZONES=['zone-main','news-main-area','mading-0','mading-1','mading-2',
+  'z8-0','z8-1','z8-2','z8-3','z8-4','z8-5','z8-6','z8-7',
+  'hz-main','hz-side-top','hz-side-bot','vt-main','vt-bot-left','vt-bot-right',
+  'zone-mading','zone-8zone','zone-horizontal','zone-vertical'];
+
+function applySettings(){
+  const disp=document.getElementById('display');
+  const hasBg=settings.bg_image&&settings.bg_image.trim()!=='';
+  const hasGrad=settings.bg_gradient&&settings.bg_gradient.trim()!=='';
+  if(hasBg){
+    disp.style.backgroundImage=`url(${settings.bg_image})`;
+    disp.style.backgroundSize='cover';disp.style.backgroundPosition='center';disp.style.backgroundRepeat='no-repeat';
+    applyZoneTransparency(parseFloat(settings.bg_opacity!==undefined?settings.bg_opacity:0.4));
+  } else if(hasGrad){
+    disp.style.backgroundImage='none';
+    const g=settings.bg_gradient,sh=g.indexOf('#',1);
+    let c1,c2;
+    if(sh>0){c1=g.slice(0,sh).replace(/,$/,'').trim();c2=g.slice(sh).trim()}
+    else{const p=g.split(',');c1=p[0]||'#0a1628';c2=p.slice(1).join(',')||'#001133'}
+    const grad=`linear-gradient(135deg,${c1},${c2})`;
+    ALL_BG_ZONES.forEach(z=>{const el=document.getElementById(z);if(el)el.style.background=grad});
+    document.querySelectorAll('.mading-cell,.zone8-cell').forEach(el=>el.style.background=grad);
+  } else {
+    disp.style.backgroundImage='none';
+    ALL_BG_ZONES.forEach(z=>{const el=document.getElementById(z);if(el)el.style.background=''});
+    document.querySelectorAll('.mading-cell,.zone8-cell').forEach(el=>el.style.background='');
+  }
+  applyClockColor(); loadSocial(); loadStocks(); loadTicker();
+}
+function applyZoneTransparency(opacity){
+  const alpha=Math.max(0,Math.min(1,parseFloat(opacity)||0.4));
+  const rgba=`rgba(6,13,26,${alpha})`;
+  ALL_BG_ZONES.forEach(z=>{const el=document.getElementById(z);if(el)el.style.background=rgba});
+  document.querySelectorAll('.mading-cell,.zone8-cell').forEach(el=>el.style.background=rgba);
+}
+
+setInterval(loadSchedules,60000);
+</script>
+</body>
+</html>

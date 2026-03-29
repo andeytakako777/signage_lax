@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Aktivasi Lisensi - LAX Digital Signage</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Exo 2',sans-serif;background:#060d1a;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,153,255,.04)1px,transparent 1px),linear-gradient(90deg,rgba(0,153,255,.04)1px,transparent 1px);background-size:50px 50px;pointer-events:none}
+.glow{position:fixed;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(255,100,0,.06)0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.wrap{position:relative;z-index:10;width:100%;max-width:500px;padding:20px}
+.card{background:rgba(13,20,33,.95);border:1px solid rgba(255,100,0,.25);border-radius:20px;padding:36px;backdrop-filter:blur(20px);box-shadow:0 20px 80px rgba(0,0,0,.8),0 0 40px rgba(255,100,0,.08)}
+.logo{text-align:center;margin-bottom:26px}
+.logo img{height:56px;filter:drop-shadow(0 0 16px rgba(0,153,255,.4))}
+.logo h1{font-family:'Orbitron';font-size:12px;letter-spacing:4px;color:rgba(0,200,255,.8);margin-top:8px;font-weight:400}
+.logo p{font-size:9px;color:rgba(120,160,200,.5);margin-top:3px;letter-spacing:2px}
+
+/* Status banner */
+.status-banner{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:11px;margin-bottom:22px}
+.status-banner.expired{background:rgba(255,82,82,.08);border:1px solid rgba(255,82,82,.3)}
+.status-banner.trial{background:rgba(255,171,64,.08);border:1px solid rgba(255,171,64,.3)}
+.status-banner i{font-size:26px;flex-shrink:0}
+.status-banner.expired i{color:#ff5252}
+.status-banner.trial i{color:#ffab40}
+.status-title{font-size:14px;font-weight:700}
+.status-banner.expired .status-title{color:#ff5252}
+.status-banner.trial .status-title{color:#ffab40}
+.status-sub{font-size:11px;color:rgba(180,200,220,.6);margin-top:3px}
+
+/* Steps */
+.steps{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.step{display:flex;align-items:flex-start;gap:12px;padding:11px 13px;background:rgba(0,153,255,.05);border:1px solid rgba(0,153,255,.12);border-radius:9px}
+.step-num{width:24px;height:24px;border-radius:50%;background:rgba(0,153,255,.2);border:1px solid rgba(0,153,255,.4);color:#00d4ff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Orbitron'}
+.step-text{font-size:12px;color:rgba(200,220,255,.8);line-height:1.6;padding-top:2px}
+.step-text b{color:#e2eeff}
+
+/* Machine ID */
+.mid-box{background:rgba(6,13,26,.8);border:1px solid rgba(0,153,255,.25);border-radius:9px;padding:10px 13px;margin-bottom:6px}
+.mid-label{font-size:9px;letter-spacing:2px;font-weight:700;color:rgba(0,153,255,.5);text-transform:uppercase;margin-bottom:5px}
+.mid-value{font-family:'JetBrains Mono';font-size:13px;color:#00d4ff;letter-spacing:2px;word-break:break-all}
+
+/* Reg code */
+.rc-box{background:rgba(6,13,26,.8);border:2px solid rgba(0,153,255,.35);border-radius:9px;padding:11px 13px;margin-bottom:5px;cursor:pointer;transition:all .2s;position:relative}
+.rc-box:hover{border-color:rgba(0,153,255,.7);background:rgba(0,153,255,.06)}
+.rc-label{font-size:9px;letter-spacing:2px;font-weight:700;color:rgba(0,153,255,.5);text-transform:uppercase;margin-bottom:5px}
+.rc-value{font-family:'JetBrains Mono';font-size:10px;color:#00d4ff;letter-spacing:3px;text-align:center;font-weight:600}
+.rc-hint{font-size:10px;color:rgba(0,153,255,.45);text-align:center;margin-top:5px}
+.copy-flash{position:absolute;top:50%;right:12px;transform:translateY(-50%);font-size:11px;color:#00e676;display:none}
+
+/* Form */
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:9.5px;font-weight:700;letter-spacing:2px;color:rgba(100,160,220,.7);margin-bottom:6px;text-transform:uppercase}
+.form-control{width:100%;background:rgba(6,13,26,.8);border:1px solid rgba(0,153,255,.2);border-radius:9px;padding:11px 14px 11px 40px;color:#e2eeff;font-family:'JetBrains Mono';font-size:13px;letter-spacing:2px;outline:none;transition:all .2s}
+.form-control:focus{border-color:rgba(0,153,255,.6);box-shadow:0 0 0 3px rgba(0,153,255,.1)}
+.input-wrap{position:relative}
+.input-wrap i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:rgba(0,153,255,.45);font-size:14px}
+.btn-act{width:100%;padding:13px;border:none;border-radius:10px;background:linear-gradient(135deg,#0055aa,#0099ff);color:#fff;font-family:'Exo 2';font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s;text-transform:uppercase;margin-top:6px}
+.btn-act:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,153,255,.4)}
+
+.err-msg{background:rgba(255,82,82,.1);border:1px solid rgba(255,82,82,.3);border-radius:8px;padding:9px 13px;font-size:12px;color:#ff8a80;margin-bottom:13px;display:flex;align-items:center;gap:8px}
+.footer{text-align:center;margin-top:18px;font-size:10.5px;color:rgba(100,150,200,.4);line-height:2}
+.footer a{color:rgba(0,153,255,.6);text-decoration:none}
+.divider{height:1px;background:rgba(0,153,255,.1);margin:18px 0}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="wrap">
+  <div class="card">
+    <div class="logo">
+      <img src="/static/images/lax_logo.png" alt="LTI">
+      <h1>DIGITAL SIGNAGE 1.2</h1>
+      <p>PT. LAX TEKNOLOGI INDONESIA · AKTIVASI LISENSI</p>
+    </div>
+
+    <!-- Status Banner -->
+    {% if 'habis' in license_status or 'Expired' in license_status or 'expired' in license_status %}
+    <div class="status-banner expired">
+      <i class="fa fa-ban"></i>
+      <div>
+        <div class="status-title">Masa Trial Habis</div>
+        <div class="status-sub">{{ license_status }}</div>
+      </div>
+    </div>
+    {% else %}
+    <div class="status-banner trial">
+      <i class="fa fa-hourglass-half"></i>
+      <div>
+        <div class="status-title">Program Belum Dilisensikan</div>
+        <div class="status-sub">{{ license_status }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Steps -->
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">Copy <b>Kode Register</b> di bawah, kirim ke <b>lax.co.id</b> atau WhatsApp LAX Teknologi Indonesia</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">Tim LAX akan memberikan <b>Kode Aktivasi</b> untuk Machine ID Anda</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">Masukkan Kode Aktivasi di bawah → Lisensi aktif <b>PERMANEN</b> selamanya</div>
+      </div>
+    </div>
+
+    <!-- Machine ID -->
+    <div class="mid-box">
+      <div class="mid-label"><i class="fa fa-microchip"></i> Machine ID Server</div>
+      <div class="mid-value">{{ machine_id }}</div>
+    </div>
+
+    <!-- Register Code (copy) -->
+    <div class="rc-box" onclick="copyCode()" id="rc-box">
+      <div class="rc-label"><i class="fa fa-key"></i> Kode Register — Klik untuk Copy</div>
+      <div class="rc-value" id="rc-val">{{ machine_id }}</div>
+      <div class="rc-hint"><i class="fa fa-clipboard"></i> Kirim kode ini ke LAX Teknologi untuk mendapat Kode Aktivasi</div>
+      <div class="copy-flash" id="copy-flash"><i class="fa fa-check"></i> Disalin!</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Activation Form -->
+    {% if act_msg %}
+    <div class="err-msg"><i class="fa fa-circle-xmark"></i> {{ act_msg }}</div>
+    {% endif %}
+
+    <form method="POST">
+      <input type="hidden" name="action" value="activate">
+      <div class="form-group">
+        <label class="form-label"><i class="fa fa-unlock-keyhole"></i> Kode Aktivasi</label>
+        <div class="input-wrap">
+          <i class="fa fa-hashtag"></i>
+          <input type="text" class="form-control" name="activation_code"
+            placeholder="LAX-XXXX-XXXX-XXXX-XXXX"
+            autocomplete="off" spellcheck="false" autofocus>
+        </div>
+      </div>
+      <button type="submit" class="btn-act">
+        <i class="fa fa-check-circle"></i> &nbsp;AKTIFKAN LISENSI PERMANEN
+      </button>
+    </form>
+
+    <div class="footer">
+      <a href="https://lax.co.id" target="_blank">lax.co.id</a> &nbsp;·&nbsp; Service Excellence<br>
+      Setelah aktivasi: <b style="color:rgba(0,230,118,.7)">lisensi berlaku selamanya</b>
+    </div>
+  </div>
+</div>
+
+<script>
+function copyCode(){
+  const code=document.getElementById('rc-val').textContent.trim();
+  navigator.clipboard.writeText(code).then(()=>{
+    const flash=document.getElementById('copy-flash');
+    const box=document.getElementById('rc-box');
+    flash.style.display='block';
+    box.style.borderColor='rgba(0,230,118,.6)';
+    setTimeout(()=>{flash.style.display='none';box.style.borderColor='rgba(0,153,255,.35)'},2000);
+  }).catch(()=>{
+    // Fallback for older browsers
+    const el=document.createElement('textarea');
+    el.value=code; document.body.appendChild(el); el.select();
+    document.execCommand('copy'); document.body.removeChild(el);
+    document.getElementById('copy-flash').style.display='block';
+    setTimeout(()=>document.getElementById('copy-flash').style.display='none',2000);
+  });
+}
+</script>
+</body>
+</html>

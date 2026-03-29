@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Admin · LAX Digital Signage 1.2</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+:root{--bg:#080c14;--sf:#0d1421;--sf2:#111c2e;--bd:#1a2d4a;--ac:#0099ff;--ac2:#00d4ff;--ac3:#0066cc;--tx:#e2eeff;--tx2:#7a9cc0;--ok:#00e676;--wn:#ffab40;--er:#ff5252}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Exo 2',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(0,153,255,.03)1px,transparent 1px),linear-gradient(90deg,rgba(0,153,255,.03)1px,transparent 1px);background-size:40px 40px}
+.sb{position:fixed;left:0;top:0;bottom:0;width:230px;background:linear-gradient(180deg,#0a1628,#060d1a);border-right:1px solid var(--bd);z-index:100;display:flex;flex-direction:column}
+.sb-logo{padding:16px;border-bottom:1px solid var(--bd);text-align:center}
+.sb-logo img{height:44px}
+.sb-logo .ver{font-size:8px;color:var(--tx2);margin-top:3px;font-family:'JetBrains Mono';letter-spacing:2px}
+.sb-scroll{overflow-y:auto;flex:1}
+.nav-g{padding:6px 0}
+.nav-lb{font-size:8.5px;letter-spacing:3px;color:var(--tx2);padding:6px 14px 2px;text-transform:uppercase;font-weight:600}
+.nav-i{display:flex;align-items:center;gap:8px;padding:8px 14px;cursor:pointer;transition:all .18s;font-size:12px;font-weight:500;color:var(--tx2);border-left:3px solid transparent}
+.nav-i:hover{color:var(--ac2);background:rgba(0,153,255,.07);border-left-color:var(--ac)}
+.nav-i.active{color:var(--ac2);background:rgba(0,153,255,.12);border-left-color:var(--ac)}
+.nav-i i{width:15px;text-align:center;font-size:12px}
+.sb-ft{margin-top:auto;padding:10px 12px;border-top:1px solid var(--bd)}
+.main{margin-left:230px;padding:20px;position:relative;z-index:1}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.ptitle{font-size:19px;font-weight:700;letter-spacing:1px}
+.ptitle span{color:var(--ac)}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:11px;overflow:hidden}
+.ch{padding:11px 15px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;background:rgba(0,153,255,.04)}
+.ct{font-size:11.5px;font-weight:700;letter-spacing:1px;color:var(--ac2);text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.cb{padding:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.sc{background:var(--sf);border:1px solid var(--bd);border-radius:11px;padding:13px 15px;position:relative;overflow:hidden}
+.sc::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--ac3),var(--ac2))}
+.sv{font-size:24px;font-weight:900;color:var(--ac2);font-family:'JetBrains Mono'}
+.sl{font-size:9.5px;color:var(--tx2);margin-top:2px;text-transform:uppercase;letter-spacing:1px}
+.si{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:24px;color:rgba(0,153,255,.1)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:7px;border:none;cursor:pointer;font-family:'Exo 2';font-size:12px;font-weight:600;transition:all .18s;text-decoration:none;white-space:nowrap}
+.bp{background:linear-gradient(135deg,var(--ac3),var(--ac));color:#fff;box-shadow:0 0 12px rgba(0,153,255,.28)}
+.bp:hover{transform:translateY(-1px);box-shadow:0 3px 16px rgba(0,153,255,.5)}
+.bs{background:linear-gradient(135deg,#007a3d,var(--ok));color:#fff}
+.bd2{background:linear-gradient(135deg,#aa1a00,var(--er));color:#fff}
+.bw{background:linear-gradient(135deg,#aa6000,var(--wn));color:#fff}
+.bg2{background:transparent;border:1px solid var(--bd);color:var(--tx2)}
+.bg2:hover{border-color:var(--ac);color:var(--ac)}
+.bsm{padding:3px 8px;font-size:10.5px}
+.bxs{padding:2px 6px;font-size:10px}
+.fg{margin-bottom:12px}
+.fl{font-size:9.5px;font-weight:600;color:var(--tx2);margin-bottom:4px;display:block;text-transform:uppercase;letter-spacing:1px}
+.fc{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:7px 10px;color:var(--tx);font-family:'Exo 2';font-size:12px;transition:border .18s;outline:none}
+.fc:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(0,153,255,.1)}
+.dt{width:100%;border-collapse:collapse;font-size:12px}
+.dt th{padding:8px 10px;text-align:left;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--tx2);border-bottom:1px solid var(--bd);font-weight:600}
+.dt td{padding:8px 10px;border-bottom:1px solid rgba(26,45,74,.4);color:var(--tx);vertical-align:middle}
+.dt tr:hover td{background:rgba(0,153,255,.04)}
+.bge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.b-on{background:rgba(0,230,118,.15);color:var(--ok);border:1px solid rgba(0,230,118,.3)}
+.b-off{background:rgba(255,82,82,.15);color:var(--er);border:1px solid rgba(255,82,82,.3)}
+.b-ac{background:rgba(0,153,255,.15);color:var(--ac2);border:1px solid rgba(0,153,255,.3)}
+.b-in{background:rgba(120,120,120,.15);color:#888;border:1px solid rgba(120,120,120,.3)}
+.tab-c{display:none}.tab-c.active{display:block}
+.stabs{display:flex;gap:3px;margin-bottom:16px;border-bottom:1px solid var(--bd)}
+.stab{padding:6px 14px;cursor:pointer;font-size:10.5px;font-weight:600;letter-spacing:1px;color:var(--tx2);border-bottom:2px solid transparent;transition:all .18s;text-transform:uppercase}
+.stab.active{color:var(--ac2);border-bottom-color:var(--ac)}
+
+/* Content Grid */
+.content-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding:14px}
+.cg-card{background:var(--sf2);border:1px solid var(--bd);border-radius:10px;overflow:hidden;position:relative;transition:all .2s;cursor:default}
+.cg-card:hover{border-color:var(--ac3);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.cg-thumb{width:100%;height:120px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#080c14,#001133);position:relative;overflow:hidden}
+.cg-thumb img{width:100%;height:100%;object-fit:cover}
+.cg-thumb video{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cg-thumb-icon{font-size:42px;opacity:.4}
+.cg-thumb .cg-play{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.cg-card:hover .cg-play{opacity:1}
+.cg-play i{font-size:28px;color:rgba(255,255,255,.9)}
+.cg-body{padding:10px 12px}
+.cg-title{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:5px}
+.cg-meta{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cg-dur{font-family:'JetBrains Mono';font-size:10px;color:var(--tx2);background:var(--bg);padding:2px 6px;border-radius:4px;border:1px solid var(--bd);display:flex;align-items:center;gap:4px}
+.cg-dur input{background:transparent;border:none;color:var(--tx);font-family:'JetBrains Mono';font-size:10px;width:36px;outline:none;text-align:center}
+.cg-actions{display:flex;gap:4px}
+.cg-type-badge{position:absolute;top:7px;left:7px;background:rgba(0,0,0,.7);border-radius:5px;padding:2px 7px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;backdrop-filter:blur(4px)}
+.cg-status{position:absolute;top:7px;right:7px}
+
+/* Type colors */
+.type-image{color:#00c8ff}
+.type-video{color:#ff5252}
+.type-youtube{color:#ff4444}
+.type-text{color:#00e676}
+.type-rss{color:#ffab40}
+.type-web{color:#9652ff}
+
+/* Template grid */
+.tg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tc2{border:2px solid var(--bd);border-radius:9px;padding:12px;cursor:pointer;transition:all .18s;background:var(--sf2)}
+.tc2:hover,.tc2.sel{border-color:var(--ac);background:rgba(0,153,255,.08)}
+.tp{height:56px;border-radius:5px;margin-bottom:7px;overflow:hidden;background:#0a1628;border:1px solid var(--bd)}
+.tn{font-size:11.5px;font-weight:700;color:var(--tx)}
+.tdsc{font-size:9.5px;color:var(--tx2);margin-top:2px}
+
+/* Day buttons */
+.day-btns{display:flex;gap:5px;flex-wrap:wrap}
+.day-btn{width:36px;height:30px;border-radius:6px;border:1px solid var(--bd);background:var(--bg);color:var(--tx2);font-size:11px;font-weight:600;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center}
+.day-btn.on{background:rgba(0,153,255,.2);border-color:var(--ac);color:var(--ac2)}
+
+/* Schedule card */
+.sch-card{background:var(--sf2);border:1px solid var(--bd);border-radius:9px;padding:12px 14px;margin-bottom:10px;transition:border .18s}
+.sch-card:hover{border-color:var(--ac3)}
+.sch-card.inactive{opacity:.55}
+.dp{width:20px;height:20px;border-radius:50%;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;border:1px solid}
+.dp.on{background:rgba(0,153,255,.2);border-color:var(--ac);color:var(--ac2)}
+.dp.off{background:transparent;border-color:rgba(100,120,150,.3);color:rgba(100,120,150,.5)}
+
+/* Content drag list */
+.clist{border:1px solid var(--bd);border-radius:8px;min-height:60px;padding:6px}
+.citem{display:flex;align-items:center;gap:8px;padding:7px 9px;background:var(--sf2);border-radius:7px;margin-bottom:5px;cursor:grab;font-size:12px;border:1px solid var(--bd)}
+.citem:hover{border-color:var(--ac3)}
+.citem .ci-del{margin-left:auto;cursor:pointer;color:var(--er);font-size:11px;padding:2px 5px}
+
+/* Client check */
+.ccl{max-height:160px;overflow-y:auto;border:1px solid var(--bd);border-radius:7px;padding:6px}
+.cci{display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:5px;font-size:11.5px;cursor:pointer}
+.cci:hover{background:rgba(0,153,255,.07)}
+.cci input{accent-color:var(--ac);width:13px;height:13px}
+.ssb{font-family:'JetBrains Mono';font-size:9.5px;background:rgba(0,153,255,.1);border:1px solid rgba(0,153,255,.22);border-radius:4px;padding:1px 6px;color:var(--ac2)}
+
+/* Emergency */
+.emg{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.emb{border-radius:9px;padding:10px 5px;text-align:center;cursor:pointer;border:2px solid;transition:all .18s}
+.emb:hover{transform:scale(1.05)}
+
+/* Modal */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(4px);z-index:500;align-items:center;justify-content:center}
+.mo.open{display:flex}
+.md{background:var(--sf);border:1px solid var(--bd);border-radius:14px;width:90%;max-width:640px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.8)}
+.md-lg{max-width:820px}
+.mh{padding:14px 17px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--sf);z-index:1}
+.mti{font-size:13px;font-weight:700;color:var(--ac2)}
+.mc{background:none;border:none;color:var(--tx2);font-size:17px;cursor:pointer}
+.mb{padding:17px}
+.mf{padding:11px 17px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:var(--sf)}
+
+/* Toast */
+#toast{position:fixed;bottom:20px;right:20px;z-index:9999}
+.ti2{background:var(--sf2);border:1px solid var(--bd);border-radius:9px;padding:10px 14px;margin-top:6px;font-size:12px;display:flex;align-items:center;gap:8px;animation:tIn .28s ease;min-width:250px;box-shadow:0 8px 26px rgba(0,0,0,.5)}
+.ti2.success{border-left:3px solid var(--ok)}.ti2.error{border-left:3px solid var(--er)}.ti2.info{border-left:3px solid var(--ac)}.ti2.warn{border-left:3px solid var(--wn)}
+@keyframes tIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+
+.rc{background:var(--bg);border:2px solid var(--ac3);border-radius:9px;padding:11px 15px;font-family:'JetBrains Mono';font-size:14px;color:var(--ac2);letter-spacing:3px;text-align:center;margin:8px 0;user-select:all;cursor:text}
+input[type=range]{width:100%;accent-color:var(--ac)}
+@media(max-width:900px){.sb{display:none}.main{margin-left:0}.stats{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="sb">
+  <div class="sb-logo"><img src="/static/images/lax_logo.png" alt="LTI"><div class="ver">DIGITAL SIGNAGE v1.2</div></div>
+  <div class="sb-scroll">
+    <div class="nav-g">
+      <div class="nav-lb">Dashboard</div>
+      <div class="nav-i active" data-tab="dashboard"><i class="fa fa-gauge"></i> Dashboard</div>
+      <div class="nav-i" data-tab="register"><i class="fa fa-key"></i> Register</div>
+    </div>
+    <div class="nav-g">
+      <div class="nav-lb">Konten & Jadwal</div>
+      <div class="nav-i" data-tab="content"><i class="fa fa-photo-film"></i> Data Konten</div>
+      <div class="nav-i" data-tab="schedule"><i class="fa fa-calendar-days"></i> Jam Tayang</div>
+      <div class="nav-i" data-tab="running"><i class="fa fa-rss"></i> Running Text & RSS</div>
+      <div class="nav-i" data-tab="media"><i class="fa fa-upload"></i> Upload Multimedia</div>
+    </div>
+    <div class="nav-g">
+      <div class="nav-lb">Tampilan</div>
+      <div class="nav-i" data-tab="template"><i class="fa fa-table-cells"></i> Template Layar</div>
+      <div class="nav-i" data-tab="clock"><i class="fa fa-clock"></i> Pengaturan Jam</div>
+    </div>
+    <div class="nav-g">
+      <div class="nav-lb">Sistem</div>
+      <div class="nav-i" data-tab="clients"><i class="fa fa-desktop"></i> Multi Client Monitor</div>
+      <div class="nav-i" data-tab="social"><i class="fa fa-share-nodes"></i> Social Media API</div>
+      <div class="nav-i" data-tab="weather"><i class="fa fa-cloud-sun"></i> Weather & Stock</div>
+      <div class="nav-i" data-tab="qr"><i class="fa fa-qrcode"></i> QR Code</div>
+      <div class="nav-i" data-tab="emergency"><i class="fa fa-triangle-exclamation"></i> Emergency</div>
+      <div class="nav-i" data-tab="guide"><i class="fa fa-book-open"></i> Panduan</div>
+    </div>
+  </div>
+  <div class="sb-ft">
+    <div style="background:{{ 'rgba(0,230,118,.1)' if license_valid else 'rgba(255,82,82,.1)' }};border:1px solid {{ '#00e676' if license_valid else '#ff5252' }};color:{{ '#00e676' if license_valid else '#ff5252' }};border-radius:7px;padding:6px 9px;font-size:10.5px">
+      <i class="fa {{ 'fa-circle-check' if license_valid else 'fa-circle-xmark' }}"></i> {{ license_status }}
+    </div>
+    <a href="/admin/logout" class="btn bg2 bsm" style="margin-top:7px;width:100%;justify-content:center"><i class="fa fa-right-from-bracket"></i> Logout</a>
+  </div>
+</nav>
+
+<main class="main">
+<div class="topbar">
+  <div class="ptitle">LAX <span>Digital Signage</span> <small style="font-size:11px;color:var(--tx2);font-weight:400">Admin</small></div>
+  <button class="btn bw bsm" onclick="reloadAll()"><i class="fa fa-rotate"></i> Reload Semua</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="tab-dashboard" class="tab-c active">
+  <div class="stats">
+    <div class="sc"><div class="sv" id="st-online">0</div><div class="sl">Client Online</div><i class="fa fa-desktop si"></i></div>
+    <div class="sc"><div class="sv" id="st-cnt">{{ contents|length }}</div><div class="sl">Total Konten</div><i class="fa fa-photo-film si"></i></div>
+    <div class="sc"><div class="sv" id="st-sch">{{ schedules|length }}</div><div class="sl">Jadwal</div><i class="fa fa-calendar si"></i></div>
+    <div class="sc"><div class="sv" id="live-time" style="font-size:16px">--:--</div><div class="sl">Waktu WIB</div><i class="fa fa-clock si"></i></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><div class="ct"><i class="fa fa-desktop"></i> Client Online</div><button class="btn bg2 bsm" onclick="refreshClients()"><i class="fa fa-rotate"></i></button></div>
+      <div class="cb" style="padding:10px"><div id="dash-cg" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px"></div></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><i class="fa fa-triangle-exclamation"></i> Emergency</div></div>
+      <div class="cb"><div class="emg" id="emg-dash"></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><div class="ct"><i class="fa fa-calendar-days"></i> Jadwal Tayang</div><button class="btn bp bsm" onclick="showTab('schedule')"><i class="fa fa-plus"></i> Tambah</button></div>
+    <div class="cb" style="padding:0">
+      <table class="dt"><thead><tr><th>Nama Jadwal</th><th>Hari</th><th>Waktu</th><th>Client</th><th>Status</th></tr></thead>
+      <tbody id="dash-sch-tb">
+        {% for s in schedules %}
+        <tr>
+          <td style="font-weight:600">{{ s.name }}</td>
+          <td><div style="display:flex;gap:2px">{% for d in range(7) %}<div class="dp {{ 'on' if (s.days or '1111111')[d:d+1]=='1' else 'off' }}" style="width:16px;height:16px;font-size:8px">{{ ['M','S','S','R','K','J','S'][d] }}</div>{% endfor %}</div></td>
+          <td style="font-family:'JetBrains Mono';font-size:10px;color:var(--ac2)">{{ s.time_start }}–{{ s.time_end }}</td>
+          <td style="font-size:11px">{{ 'Semua' if s.all_clients else s.client_ids }}</td>
+          <td><span class="bge {{ 'b-ac' if s.active else 'b-in' }}">{{ 'Aktif' if s.active else 'Off' }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="tab-register" class="tab-c">
+  <div style="max-width:520px">
+    <!-- Status Lisensi Sekarang -->
+    <div class="card" style="margin-bottom:14px">
+      <div class="ch"><div class="ct"><i class="fa fa-shield-halved"></i> Status Lisensi</div></div>
+      <div class="cb">
+        {% if license_valid and '✓' in license_status %}
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(0,230,118,.07);border:1px solid rgba(0,230,118,.25);border-radius:9px">
+          <i class="fa fa-circle-check" style="font-size:28px;color:var(--ok)"></i>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--ok)">Terlisensi Penuh — Permanen</div>
+            <div style="font-size:11px;color:var(--tx2);margin-top:2px">Tidak ada batas waktu. Lisensi berlaku selamanya.</div>
+          </div>
+        </div>
+        {% elif license_valid %}
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,171,64,.07);border:1px solid rgba(255,171,64,.25);border-radius:9px">
+          <i class="fa fa-clock" style="font-size:28px;color:var(--wn)"></i>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--wn)">Masa Trial</div>
+            <div style="font-size:11px;color:var(--tx2);margin-top:2px">{{ license_status }}</div>
+          </div>
+        </div>
+        {% else %}
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,82,82,.07);border:1px solid rgba(255,82,82,.25);border-radius:9px">
+          <i class="fa fa-circle-xmark" style="font-size:28px;color:var(--er)"></i>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--er)">Trial Habis</div>
+            <div style="font-size:11px;color:var(--tx2);margin-top:2px">{{ license_status }}</div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Form Aktivasi -->
+    <div class="card">
+      <div class="ch"><div class="ct"><i class="fa fa-key"></i> Aktivasi Lisensi Permanen</div></div>
+      <div class="cb">
+        <div class="fg"><label class="fl">Machine ID Server</label>
+          <div style="font-family:'JetBrains Mono';font-size:11.5px;color:var(--ac2);background:var(--bg);padding:7px 10px;border-radius:6px;border:1px solid var(--bd)">{{ machine_id }}</div>
+        </div>
+        <div class="fg"><label class="fl">Kode Register <small style="color:var(--tx2);font-weight:400">(kirim ke LAX untuk mendapat kode aktivasi)</small></label>
+          <div class="rc" onclick="navigator.clipboard.writeText(this.textContent);toast('Kode disalin!','success')" title="Klik untuk copy">{{ machine_id }}</div>
+          <div style="font-size:10px;color:var(--tx2);text-align:center;margin-top:3px"><i class="fa fa-clipboard"></i> Klik kode di atas untuk copy</div>
+        </div>
+        <div class="fg"><label class="fl">Kode Aktivasi dari LAX</label>
+          <input class="fc" id="inp-reg" placeholder="LAX-XXXX-XXXX-XXXX-XXXX" style="font-family:'JetBrains Mono';letter-spacing:2px">
+        </div>
+        <button class="btn bp" style="width:100%" onclick="doRegister()"><i class="fa fa-check-circle"></i> Aktifkan Lisensi Permanen</button>
+
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:7px">
+          <div style="padding:9px 12px;background:rgba(0,230,118,.06);border:1px solid rgba(0,230,118,.2);border-radius:7px;font-size:11px;color:var(--ok)">
+            <i class="fa fa-infinity"></i> <b>Setelah aktivasi:</b> Lisensi berlaku permanen, tidak ada batas waktu
+          </div>
+          <div style="padding:9px 12px;background:rgba(255,171,64,.06);border:1px solid rgba(255,171,64,.2);border-radius:7px;font-size:11px;color:var(--wn)">
+            <i class="fa fa-hourglass-half"></i> <b>Tanpa lisensi:</b> Program dapat digunakan gratis selama 30 hari trial sejak pertama install
+          </div>
+          <div style="padding:9px 12px;background:rgba(0,153,255,.06);border:1px solid rgba(0,153,255,.2);border-radius:7px;font-size:11px;color:var(--ac2)">
+            <i class="fa fa-headset"></i> Hubungi <a href="https://lax.co.id" target="_blank" style="color:var(--ac)">lax.co.id</a> atau WhatsApp untuk mendapatkan kode aktivasi
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DATA KONTEN – Grid view with thumbnails, NO + button -->
+<div id="tab-content" class="tab-c">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <h2 style="font-size:14px;font-weight:700">Data Konten <span style="font-size:11px;color:var(--tx2);font-weight:400">({{ contents|length }} item)</span></h2>
+    <div style="display:flex;gap:8px;align-items:center">
+      <span style="font-size:11px;color:var(--tx2)">Tambah konten via</span>
+      <button class="btn bp bsm" onclick="showTab('media')"><i class="fa fa-upload"></i> Upload</button>
+      <button class="btn bg2 bsm" onclick="showTab('media')"><i class="fa fa-link"></i> URL</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="content-grid" id="content-grid">
+      {% for c in contents %}
+      {% set cdata = c.data|tojson %}
+      <div class="cg-card" id="cgcard-{{ c.id }}" data-id="{{ c.id }}" data-type="{{ c.type }}" data-raw="{{ c.data|e }}">
+        <div class="cg-thumb" id="cgthumb-{{ c.id }}">
+          {% if c.type == 'image' %}
+            {% set parsed = c.data %}
+            <img src="" alt="" id="cgimg-{{ c.id }}" style="display:none" onerror="this.style.display='none';this.nextSibling.style.display='flex'">
+            <div class="cg-thumb-icon type-image" style="display:flex;flex-direction:column;align-items:center"><i class="fa fa-image"></i></div>
+          {% elif c.type == 'video' %}
+            <div class="cg-thumb-icon type-video" style="display:flex;flex-direction:column;align-items:center"><i class="fa fa-video" style="font-size:38px"></i><div style="font-size:9px;margin-top:4px;color:var(--tx2)">MP4 / Video</div></div>
+          {% elif c.type == 'youtube' %}
+            <img src="" alt="" id="cgyt-{{ c.id }}" style="width:100%;height:100%;object-fit:cover;display:none">
+            <div class="cg-thumb-icon type-youtube" style="display:flex;flex-direction:column;align-items:center;display:none" id="cgytfb-{{ c.id }}"><i class="fa-brands fa-youtube" style="font-size:38px"></i><div style="font-size:9px;margin-top:4px;color:var(--tx2)">YouTube</div></div>
+          {% elif c.type == 'text' %}
+            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:10px">
+              <div style="font-size:14px;font-weight:700;color:#00e676;text-align:center;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;opacity:.85" id="cgtxt-{{ c.id }}"></div>
+            </div>
+          {% elif c.type == 'rss' %}
+            <div class="cg-thumb-icon type-rss" style="display:flex;flex-direction:column;align-items:center"><i class="fa fa-rss" style="font-size:38px"></i><div style="font-size:9px;margin-top:4px;color:var(--tx2)">RSS Feed</div></div>
+          {% elif c.type == 'web' %}
+            <div class="cg-thumb-icon type-web" style="display:flex;flex-direction:column;align-items:center"><i class="fa fa-globe" style="font-size:38px"></i><div style="font-size:9px;margin-top:4px;color:var(--tx2)">Web URL</div></div>
+          {% endif %}
+          <div class="cg-play"><i class="fa fa-eye"></i></div>
+        </div>
+        <div class="cg-type-badge type-{{ c.type }}">{{ c.type }}</div>
+        <div class="cg-status">
+          <span class="bge {{ 'b-ac' if c.active else 'b-in' }}" id="cgst-{{ c.id }}">{{ '●' if c.active else '○' }}</span>
+        </div>
+        <div class="cg-body">
+          <div class="cg-title" title="{{ c.title }}">{{ c.title }}</div>
+          <div class="cg-meta">
+            <div class="cg-dur">
+              {% if c.type in ['video','youtube'] %}
+                <i class="fa fa-film" style="font-size:9px"></i>
+                <span style="color:var(--tx2)">auto</span>
+              {% else %}
+                <i class="fa fa-stopwatch" style="font-size:9px;color:var(--tx2)"></i>
+                <input type="number" value="{{ c.duration }}" min="1" max="3600" id="dur-{{ c.id }}" onchange="saveDur('{{ c.id }}')">s
+              {% endif %}
+            </div>
+            <div class="cg-actions">
+              <button class="btn bg2 bxs" onclick="toggleContent('{{ c.id }}',this)" title="{{ 'Nonaktifkan' if c.active else 'Aktifkan' }}"><i class="fa {{ 'fa-pause' if c.active else 'fa-play' }}"></i></button>
+              <button class="btn bd2 bxs" onclick="deleteContent('{{ c.id }}')"><i class="fa fa-trash"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div id="c-empty" style="grid-column:1/-1;text-align:center;color:var(--tx2);padding:40px">
+        <i class="fa fa-photo-film" style="font-size:36px;opacity:.2;display:block;margin-bottom:10px"></i>
+        Belum ada konten. Upload via menu <b>Upload Multimedia</b>.
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- JAM TAYANG -->
+<div id="tab-schedule" class="tab-c">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <h2 style="font-size:14px;font-weight:700">Jam Tayang</h2>
+    <button class="btn bp" onclick="openAddSch()"><i class="fa fa-plus"></i> Buat Jadwal</button>
+  </div>
+  <div id="sch-list">
+    {% for s in schedules %}
+    <div class="sch-card {{ '' if s.active else 'inactive' }}" id="scard-{{ s.id }}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between">
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px">{{ s.name }}</div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:5px">
+            <div style="display:flex;gap:3px">
+              {% for d in range(7) %}
+              <div class="dp {{ 'on' if (s.days or '1111111')[d:d+1]=='1' else 'off' }}">{{ ['M','S','S','R','K','J','S'][d] }}</div>
+              {% endfor %}
+            </div>
+            <div style="font-size:12px;color:var(--ac2);font-family:'JetBrains Mono'"><i class="fa fa-clock" style="font-size:10px"></i> {{ s.time_start }} – {{ s.time_end }}</div>
+            <div style="font-size:11px;color:var(--tx2)"><i class="fa fa-desktop" style="font-size:10px"></i> {{ 'Semua Client' if s.all_clients else s.client_ids }}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;margin-left:10px;flex-shrink:0">
+          <button class="btn bg2 bsm" onclick="toggleSch('{{ s.id }}',this)"><i class="fa {{ 'fa-pause' if s.active else 'fa-play' }}"></i></button>
+          <button class="btn bp bsm" onclick="openEditSch('{{ s.id }}')"><i class="fa fa-pen"></i></button>
+          <button class="btn bd2 bsm" onclick="deleteSch('{{ s.id }}')"><i class="fa fa-trash"></i></button>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div id="sch-empty" style="text-align:center;color:var(--tx2);padding:40px;border:1px dashed var(--bd);border-radius:10px">
+      <i class="fa fa-calendar-days" style="font-size:32px;opacity:.2;display:block;margin-bottom:10px"></i>
+      Belum ada jadwal. Klik "Buat Jadwal".
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- RUNNING TEXT -->
+<div id="tab-running" class="tab-c">
+  <div class="g2">
+    <!-- Sumber Ticker -->
+    <div class="card">
+      <div class="ch"><div class="ct"><i class="fa fa-list-check"></i> Pilih Sumber Ticker</div></div>
+      <div class="cb">
+        <div style="font-size:11px;color:var(--tx2);margin-bottom:10px">Centang sumber yang ingin ditampilkan di ticker bawah. Bisa lebih dari satu.</div>
+
+        <!-- RSS URL -->
+        <div style="border:1px solid var(--bd);border-radius:8px;padding:12px;margin-bottom:10px" id="box-rss-url">
+          <label style="display:flex;align-items:center;gap:9px;cursor:pointer;margin-bottom:8px">
+            <input type="checkbox" id="chk-rss-url" onchange="toggleRssBox('rss-url',this.checked)"
+              style="width:16px;height:16px;accent-color:var(--ac);cursor:pointer"
+              {{ 'checked' if settings.ticker_show_rss_url=='1' else '' }}>
+            <span style="font-size:12.5px;font-weight:700;color:var(--tx)"><i class="fa fa-rss" style="color:var(--wn)"></i> URL RSS</span>
+          </label>
+          <div id="fields-rss-url" style="{{ '' if settings.ticker_show_rss_url=='1' else 'display:none' }}">
+            <div class="fg" style="margin-bottom:8px"><label class="fl">URL RSS Feed</label>
+              <input class="fc" id="rss_url" value="{{ settings.rss_url }}" placeholder="https://..."></div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="btn bg2 bsm" onclick="previewRss('rss_url')"><i class="fa fa-eye"></i> Preview</button>
+            </div>
+            <div id="prev-rss-url" style="display:none;margin-top:8px;max-height:120px;overflow-y:auto;font-size:11px;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:8px;color:var(--tx2);line-height:1.8"></div>
+          </div>
+        </div>
+
+        <!-- Custom RSS -->
+        <div style="border:1px solid var(--bd);border-radius:8px;padding:12px;margin-bottom:10px" id="box-custom-rss">
+          <label style="display:flex;align-items:center;gap:9px;cursor:pointer;margin-bottom:8px">
+            <input type="checkbox" id="chk-custom-rss" onchange="toggleRssBox('custom-rss',this.checked)"
+              style="width:16px;height:16px;accent-color:var(--ac);cursor:pointer"
+              {{ 'checked' if settings.ticker_show_custom_rss=='1' else '' }}>
+            <span style="font-size:12.5px;font-weight:700;color:var(--tx)"><i class="fa fa-newspaper" style="color:var(--ac)"></i> Custom RSS</span>
+          </label>
+          <div id="fields-custom-rss" style="{{ '' if settings.ticker_show_custom_rss=='1' else 'display:none' }}">
+            <div class="fg" style="margin-bottom:8px"><label class="fl">URL Custom RSS</label>
+              <input class="fc" id="custom_rss" value="{{ settings.custom_rss }}" placeholder="https://..."></div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="btn bg2 bsm" onclick="previewRss('custom_rss')"><i class="fa fa-eye"></i> Preview</button>
+            </div>
+            <div id="prev-custom-rss" style="display:none;margin-top:8px;max-height:120px;overflow-y:auto;font-size:11px;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:8px;color:var(--tx2);line-height:1.8"></div>
+          </div>
+        </div>
+
+        <!-- Running Text -->
+        <div style="border:1px solid var(--bd);border-radius:8px;padding:12px;margin-bottom:10px" id="box-running">
+          <label style="display:flex;align-items:center;gap:9px;cursor:pointer;margin-bottom:8px">
+            <input type="checkbox" id="chk-running" onchange="toggleRssBox('running',this.checked)"
+              style="width:16px;height:16px;accent-color:var(--ac);cursor:pointer"
+              {{ 'checked' if settings.ticker_show_running=='1' else '' }}>
+            <span style="font-size:12.5px;font-weight:700;color:var(--tx)"><i class="fa fa-text-width" style="color:var(--ok)"></i> Running Text Manual</span>
+          </label>
+          <div id="fields-running" style="{{ '' if settings.ticker_show_running=='1' else 'display:none' }}">
+            <div class="fg" style="margin-bottom:0"><label class="fl">Teks Berjalan</label>
+              <textarea class="fc" id="rt_text" rows="5" placeholder="Ketik teks yang akan berjalan di ticker bawah...&#10;Bisa multi-baris, akan digabung otomatis.">{{ settings.running_text }}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn bp" style="width:100%" onclick="saveRss()"><i class="fa fa-save"></i> Simpan & Broadcast ke Semua Client</button>
+      </div>
+    </div>
+
+    <!-- Pengaturan Kecepatan -->
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="fa fa-gauge-high"></i> Kecepatan Ticker</div></div>
+        <div class="cb">
+          <div class="fg"><label class="fl">Kecepatan Scroll <span id="ts_v">{{ settings.ticker_speed }}</span> px/s</label>
+            <input type="range" min="10" max="300" value="{{ settings.ticker_speed }}" id="ticker_speed"
+              oninput="document.getElementById('ts_v').textContent=this.value"></div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:5px">
+            <button class="btn bg2 bsm" onclick="setSpeed(40)">🐌 Lambat</button>
+            <button class="btn bg2 bsm" onclick="setSpeed(80)">🚶 Normal</button>
+            <button class="btn bg2 bsm" onclick="setSpeed(150)">🏃 Cepat</button>
+            <button class="btn bg2 bsm" onclick="setSpeed(250)">⚡ Sangat Cepat</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="fa fa-circle-info"></i> Info Sumber Aktif</div></div>
+        <div class="cb" id="ticker-source-info" style="font-size:11.5px;color:var(--tx2);line-height:2">
+          <i class="fa fa-spinner fa-spin"></i> Memuat...
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD MULTIMEDIA -->
+<div id="tab-media" class="tab-c">
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="ct"><i class="fa fa-upload"></i> Upload Media</div></div>
+      <div class="cb">
+        <div id="drop-area" style="border:2px dashed var(--bd);border-radius:10px;padding:26px;text-align:center;cursor:pointer;transition:all .2s"
+          onclick="document.getElementById('media-file').click()"
+          ondragover="event.preventDefault();this.style.borderColor='var(--ac)'"
+          ondragleave="this.style.borderColor='var(--bd)'" ondrop="handleDrop(event)">
+          <i class="fa fa-cloud-arrow-up" style="font-size:30px;color:var(--ac2);margin-bottom:7px"></i>
+          <div style="font-size:12px;color:var(--tx2)">Drag & drop / klik upload</div>
+          <div style="font-size:10.5px;color:var(--tx2);margin-top:2px">MP4 MKV AVI · JPG PNG GIF</div>
+        </div>
+        <input type="file" id="media-file" style="display:none" multiple accept="video/*,image/*" onchange="uploadMedia(this.files)">
+        <div id="up-prog" style="margin-top:9px"></div>
+      </div>
+    </div>
+    <div class="card"><div class="ch"><div class="ct"><i class="fa fa-link"></i> URL Eksternal / YouTube</div></div>
+      <div class="cb">
+        <div class="fg"><label class="fl">URL YouTube (Shorts/Standard) · Video · Gambar</label>
+          <div style="display:flex;gap:6px">
+            <input class="fc" id="ext-url" placeholder="https://youtu.be/... atau https://youtube.com/shorts/...">
+            <button class="btn bg2 bsm" onclick="getYTDuration()" id="btn-ytdur" title="Ambil durasi & judul dari YouTube"><i class="fa fa-stopwatch"></i></button>
+          </div>
+        </div>
+        <div class="fg"><label class="fl">Judul</label><input class="fc" id="ext-title" placeholder="Nama konten..."></div>
+        <div class="fg"><label class="fl">Durasi (detik) <span id="yt-dur-info" style="color:var(--ok);font-size:10px"></span></label>
+          <input type="number" class="fc" id="ext-dur" value="30" min="1"></div>
+        <button class="btn bp" onclick="addExtContent()"><i class="fa fa-plus"></i> Tambah ke Konten</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TEMPLATE LAYAR -->
+<div id="tab-template" class="tab-c">
+  <div style="margin-bottom:12px;font-size:12px;color:var(--tx2)"><i class="fa fa-info-circle" style="color:var(--ac)"></i> Template diterapkan per client. Pilih client → pilih template → terapkan.</div>
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="ct"><i class="fa fa-desktop"></i> Pilih Client Target</div></div>
+      <div class="cb">
+        <div id="tmpl-client-list">
+          {% for c in clients %}
+          <label class="cci"><input type="radio" name="tmpl-cl" value="{{ c.id }}" data-name="{{ c.name }}">
+            <span style="font-weight:600">{{ c.name }}</span>
+            <span class="ssb" style="margin-left:auto">{{ c.screen_width }}×{{ c.screen_height }}</span>
+            <span class="bge b-{{ c.status }}">{{ c.status }}</span>
+          </label>
+          {% else %}<div style="color:var(--tx2);font-size:11px;padding:12px;text-align:center">Belum ada client</div>{% endfor %}
+        </div>
+        <label class="cci" style="margin-top:6px;padding:6px;border:1px solid var(--bd);border-radius:7px">
+          <input type="radio" name="tmpl-cl" value="all">
+          <span style="font-weight:600;color:var(--wn)"><i class="fa fa-broadcast-tower"></i> Semua Client</span>
+        </label>
+      </div>
+    </div>
+    <div class="card"><div class="ch"><div class="ct"><i class="fa fa-table-cells"></i> Pilih Template</div></div>
+      <div class="cb"><div class="tg" id="tmpl-picker"></div>
+        <button class="btn bp" style="margin-top:12px;width:100%" onclick="applyTemplate()"><i class="fa fa-check"></i> Terapkan</button>
+      </div>
+    </div>
+  </div>
+  <!-- Background -->
+  <div class="card" style="margin-top:16px"><div class="ch"><div class="ct"><i class="fa fa-image"></i> Background Template</div></div>
+    <div class="cb">
+      <div class="g2" style="margin:0;margin-bottom:14px">
+        <div class="fg" style="margin:0"><label class="fl">Upload Background Image</label>
+          <input type="file" class="fc" id="bg-up" accept="image/*" onchange="uploadBg(this)"></div>
+        <div class="fg" style="margin:0"><label class="fl">Warna Gradient</label>
+          <div style="display:flex;gap:7px;align-items:center">
+            <input type="color" id="bg-c1" value="#0a1628" style="height:34px;width:54px;padding:2px;border:1px solid var(--bd);border-radius:5px;background:var(--bg)">
+            <span style="color:var(--tx2)">→</span>
+            <input type="color" id="bg-c2" value="#001133" style="height:34px;width:54px;padding:2px;border:1px solid var(--bd);border-radius:5px;background:var(--bg)">
+            <button class="btn bp bsm" onclick="applyBgGradient()"><i class="fa fa-check"></i> Apply</button>
+          </div>
+        </div>
+      </div>
+      <div class="fg" style="margin:0;border-top:1px solid var(--bd);padding-top:12px">
+        <label class="fl">Transparansi Panel Utama — <span id="bg-op-val">40</span>%</label>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:5px">
+          <input type="range" min="0" max="100" value="40" id="bg-opacity" oninput="document.getElementById('bg-op-val').textContent=this.value" style="flex:1;accent-color:var(--ac)">
+          <button class="btn bp bsm" onclick="applyBgOpacity()"><i class="fa fa-check"></i> Apply</button>
+        </div>
+        <div style="font-size:10px;color:var(--tx2)">0% = panel transparan penuh &nbsp;|&nbsp; 40% = default &nbsp;|&nbsp; 100% = gelap penuh</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PENGATURAN JAM -->
+<div id="tab-clock" class="tab-c">
+  <div class="card" style="max-width:500px"><div class="ch"><div class="ct"><i class="fa fa-clock"></i> Tampilan Jam Client</div></div>
+    <div class="cb">
+      <div class="fg"><label class="fl">Format Jam</label>
+        <select class="fc" id="clock_format">
+          <option value="HH:mm" {{ 'selected' if settings.clock_format=='HH:mm' }}>HH:mm — 24 jam (14:30)</option>
+          <option value="HH:mm:ss" {{ 'selected' if settings.clock_format=='HH:mm:ss' }}>HH:mm:ss — 24 jam + detik</option>
+          <option value="hh:mm A" {{ 'selected' if settings.clock_format=='hh:mm A' }}>hh:mm AM/PM — 12 jam</option>
+          <option value="hh:mm:ss A" {{ 'selected' if settings.clock_format=='hh:mm:ss A' }}>hh:mm:ss AM/PM — 12 jam + detik</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Warna Jam</label>
+        <div style="display:flex;gap:10px;align-items:center">
+          <input type="color" id="clock_color" value="{{ settings.clock_color }}" style="height:38px;width:60px;padding:2px;border:1px solid var(--bd);border-radius:6px;background:var(--bg)">
+          <div id="clock-preview" style="font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;letter-spacing:3px;color:{{ settings.clock_color }}">14:30</div>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">Preset Warna</label>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          {% for col in ['#00d4ff','#00ff88','#ffffff','#ffdd44','#ff8800','#ff4488','#cc88ff'] %}
+          <div onclick="document.getElementById('clock_color').value='{{ col }}';updClockPrev()" style="width:30px;height:30px;border-radius:6px;background:{{ col }};cursor:pointer;border:2px solid transparent;transition:all .15s" onmouseover="this.style.borderColor='#fff'" onmouseout="this.style.borderColor='transparent'"></div>
+          {% endfor %}
+        </div>
+      </div>
+      <button class="btn bp" onclick="saveClock()"><i class="fa fa-save"></i> Simpan & Broadcast</button>
+    </div>
+  </div>
+</div>
+
+<!-- MULTI CLIENT MONITOR -->
+<div id="tab-clients" class="tab-c">
+  <div class="card"><div class="ch"><div class="ct"><i class="fa fa-desktop"></i> Multi Client Monitor</div><button class="btn bg2 bsm" onclick="refreshClients()"><i class="fa fa-rotate"></i> Refresh</button></div>
+    <div class="cb" style="padding:0">
+      <table class="dt">
+        <thead><tr><th>Nama</th><th>IP</th><th>Screen</th><th>Template</th><th>Last Seen</th><th>Status</th><th>Vol</th><th>Aksi</th></tr></thead>
+        <tbody id="clients-tb">
+          {% for c in clients %}
+          <tr id="crow-c-{{ c.id }}" data-id="{{ c.id }}">
+            <td style="font-weight:600"><i class="fa fa-desktop" style="color:var(--ac);margin-right:4px"></i>{{ c.name }}</td>
+            <td style="font-family:'JetBrains Mono';font-size:10.5px">{{ c.ip }}</td>
+            <td><span class="ssb">{{ c.screen_width or '?' }}×{{ c.screen_height or '?' }}</span></td>
+            <td style="font-size:10.5px;color:var(--ac2)">{{ c.template or 'ticker-bottom' }}</td>
+            <td style="font-size:10px;color:var(--tx2)">{{ c.last_seen[:19] if c.last_seen else '—' }}</td>
+            <td><span class="bge b-{{ c.status }}">{{ c.status }}</span></td>
+            <td style="width:90px"><input type="range" min="0" max="100" value="{{ c.volume }}" onchange="setVol('{{ c.id }}',this.value)"></td>
+            <td><div style="display:flex;gap:4px">
+              <button class="btn bp bxs" onclick="reloadClient('{{ c.id }}')"><i class="fa fa-rotate"></i></button>
+              <button class="btn bw bxs" onclick="openSetTmpl('{{ c.id }}','{{ c.name }}')"><i class="fa fa-table-cells"></i></button>
+              <button class="btn bg2 bxs" onclick="openEditCl('{{ c.id }}','{{ c.name }}','{{ c.category or 'default' }}')"><i class="fa fa-pen"></i></button>
+            </div></td>
+          </tr>
+          {% else %}
+          <tr id="cl-empty"><td colspan="8" style="text-align:center;color:var(--tx2);padding:24px">Belum ada client.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SOCIAL -->
+<div id="tab-social" class="tab-c">
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="ct"><i class="fa-brands fa-twitter"></i> Twitter</div></div>
+      <div class="cb"><div class="fg"><label class="fl">Embed Script</label><textarea class="fc" id="twitter_widget" rows="4" placeholder="Paste kode embed Twitter...">{{ settings.twitter_widget }}</textarea></div>
+      <button class="btn bp" onclick="saveSocial()"><i class="fa fa-save"></i> Simpan</button></div></div>
+    <div class="card"><div class="ch"><div class="ct"><i class="fa-brands fa-facebook"></i> Facebook</div></div>
+      <div class="cb"><div class="fg"><label class="fl">URL Page Facebook</label><input class="fc" id="facebook_page" value="{{ settings.facebook_page }}" placeholder="https://facebook.com/page"></div>
+      <button class="btn bp" onclick="saveSocial()"><i class="fa fa-save"></i> Simpan</button></div></div>
+  </div>
+</div>
+
+<!-- WEATHER & STOCK -->
+<div id="tab-weather" class="tab-c">
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="ct"><i class="fa fa-cloud-sun"></i> Cuaca</div></div>
+      <div class="cb"><div class="fg"><label class="fl">Kota</label><input class="fc" id="weather_city" value="{{ settings.weather_city }}"></div>
+      <div class="fg"><label class="fl">Kode Negara</label><input class="fc" id="weather_country" value="{{ settings.weather_country }}" maxlength="2"></div>
+      <button class="btn bp" onclick="saveWeather()"><i class="fa fa-save"></i> Simpan</button></div></div>
+    <div class="card"><div class="ch"><div class="ct"><i class="fa fa-chart-line"></i> Saham IDX</div></div>
+      <div class="cb"><div class="fg"><label class="fl">Simbol (koma-pisah)</label><input class="fc" id="stock_symbols" value="{{ settings.stock_symbols }}"></div>
+      <button class="btn bp" onclick="saveStock()"><i class="fa fa-save"></i> Simpan</button></div></div>
+  </div>
+</div>
+
+<!-- QR -->
+<div id="tab-qr" class="tab-c">
+  <div class="card" style="max-width:440px"><div class="ch"><div class="ct"><i class="fa fa-qrcode"></i> Generator QR</div></div>
+    <div class="cb">
+      <div class="fg"><label class="fl">Teks / URL</label><textarea class="fc" id="qr-txt" rows="3" placeholder="https://lax.co.id..."></textarea></div>
+      <div class="fg"><label class="fl">Judul</label><input class="fc" id="qr-title" placeholder="Scan untuk info..."></div>
+      <div style="display:flex;gap:8px"><button class="btn bp" onclick="genQR()"><i class="fa fa-qrcode"></i> Preview</button><button class="btn bs" onclick="addQR()"><i class="fa fa-plus"></i> Ke Konten</button></div>
+      <div id="qr-prev" style="margin-top:12px;text-align:center;display:none"><img id="qr-img" style="border-radius:9px;border:2px solid var(--bd);max-width:180px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- EMERGENCY -->
+<div id="tab-emergency" class="tab-c">
+  <div class="g2">
+    <div class="card"><div class="ch"><div class="ct"><i class="fa fa-triangle-exclamation"></i> Signal Panel</div></div><div class="cb"><div id="em-list"></div></div></div>
+    <div class="card"><div class="ch"><div class="ct"><i class="fa fa-plug"></i> Custom API</div></div>
+      <div class="cb">
+        <div class="fg"><label class="fl">Endpoint</label><input class="fc" id="em_api" value="{{ settings.emergency_api_url }}" placeholder="https://..."></div>
+        <button class="btn bp" onclick="saveEmApi()"><i class="fa fa-save"></i> Simpan</button>
+        <div style="margin-top:10px"><label class="fl">Test Signal</label><div style="display:flex;gap:6px;flex-wrap:wrap" id="em-test"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PANDUAN -->
+<div id="tab-guide" class="tab-c">
+  <div class="card"><div class="ch"><div class="ct"><i class="fa fa-book-open"></i> Panduan</div></div>
+    <div class="cb">
+      <div class="stabs"><div class="stab active" onclick="gTab(this,'gi')">Instalasi</div><div class="stab" onclick="gTab(this,'gc')">Konten</div><div class="stab" onclick="gTab(this,'gs')">Jadwal</div><div class="stab" onclick="gTab(this,'ga')">API</div></div>
+      <div id="gi" style="font-size:12.5px;line-height:2"><b style="color:var(--ac2)">Instalasi</b><br>
+        <div style="background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:11px;font-family:'JetBrains Mono';font-size:11.5px;margin:8px 0">pip install flask flask-socketio requests eventlet<br>python app.py</div>
+        Admin: <b style="color:var(--ac)">http://[IP]:5000/admin</b> · Password: <b style="color:var(--ac)">admin123</b></div>
+      <div id="gc" style="display:none;font-size:12.5px;line-height:2"><b style="color:var(--ac2)">Konten</b><br>
+        • Tambah konten via Upload Multimedia atau URL Eksternal<br>• Data Konten hanya menampilkan grid visual<br>• Durasi video/YouTube otomatis, lainnya bisa diedit langsung<br>• Klik tombol ambil durasi (⏱) untuk YouTube</div>
+      <div id="gs" style="display:none;font-size:12.5px;line-height:2"><b style="color:var(--ac2)">Jam Tayang</b><br>
+        • Buat jadwal → nama, pilih hari, jam mulai-selesai, client target<br>• Konten hanya tampil saat jam jadwal aktif dan sesuai client<br>• Di luar jam tayang → client menampilkan "Tidak Ada Konten"</div>
+      <div id="ga" style="display:none;font-size:12.5px">
+        <div style="font-family:'JetBrains Mono';font-size:11px;background:var(--bg);border:1px solid var(--bd);border-radius:7px;padding:12px;line-height:2.2">GET  /api/schedules?client_id=X<br>POST /api/schedules<br>POST /api/yt_duration  {"url":"..."}<br>POST /api/emergency/trigger  {"signal":1-5}</div>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<!-- Modal Buat/Edit Schedule -->
+<div class="mo" id="mo-schedule">
+  <div class="md md-lg"><div class="mh"><div class="mti" id="mo-sch-ti"><i class="fa fa-plus"></i> Buat Jadwal</div><button class="mc" onclick="closeM('mo-schedule')">&times;</button></div>
+    <div class="mb">
+      <input type="hidden" id="sch-edit-id">
+      <div class="fg"><label class="fl">Nama Jadwal</label><input class="fc" id="sch-name" placeholder="contoh: Promo Pagi, Info Siang..."></div>
+      <div class="g2" style="margin-bottom:12px">
+        <div class="fg" style="margin:0"><label class="fl">Jam Mulai</label><input type="time" class="fc" id="sch-start" value="07:00"></div>
+        <div class="fg" style="margin:0"><label class="fl">Jam Selesai</label><input type="time" class="fc" id="sch-end" value="17:00"></div>
+      </div>
+      <div class="fg"><label class="fl">Hari Tayang</label>
+        <div style="display:flex;gap:5px;align-items:center;margin-bottom:7px;flex-wrap:wrap">
+          <button type="button" class="btn bg2 bsm" onclick="setDays('1111111')"><i class="fa fa-check-double"></i> Semua</button>
+          <button type="button" class="btn bg2 bsm" onclick="setDays('0000000')"><i class="fa fa-xmark"></i> Hapus</button>
+          <button type="button" class="btn bg2 bsm" onclick="setDays('0111110')"><i class="fa fa-briefcase"></i> Sen–Jum</button>
+          <button type="button" class="btn bg2 bsm" onclick="setDays('1000001')"><i class="fa fa-umbrella-beach"></i> Sab–Min</button>
+        </div>
+        <div class="day-btns" id="day-btns">
+          {% for d,l in [('0','Min'),('1','Sen'),('2','Sel'),('3','Rab'),('4','Kam'),('5','Jum'),('6','Sab')] %}
+          <button type="button" class="day-btn on" data-d="{{ d }}">{{ l }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="fg"><label class="fl">Client Target</label>
+        <label class="cci" style="margin-bottom:7px;padding:6px;border:1px solid var(--bd);border-radius:7px">
+          <input type="checkbox" id="sch-all-cl" checked onchange="toggleSchCl(this)">
+          <span style="font-weight:600;color:var(--wn)"><i class="fa fa-broadcast-tower"></i> Semua Client</span>
+        </label>
+        <div class="ccl" id="sch-cl-list">
+          {% for c in clients %}
+          <label class="cci"><input type="checkbox" class="sch-cl-cb" value="{{ c.id }}" disabled>
+            <span>{{ c.name }}</span><span class="ssb" style="margin-left:auto">{{ c.screen_width }}×{{ c.screen_height }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="fg"><label class="fl">Konten & Urutan Tampil</label>
+        <div style="display:flex;gap:8px;margin-bottom:7px">
+          <select class="fc" id="sch-cnt-sel" style="flex:1">
+            <option value="">— pilih konten —</option>
+            {% for c in contents %}<option value="{{ c.id }}" data-type="{{ c.type }}" data-title="{{ c.title }}">{{ c.title }} ({{ c.type }})</option>{% endfor %}
+          </select>
+          <button type="button" class="btn bp bsm" onclick="addSchCnt()"><i class="fa fa-plus"></i></button>
+        </div>
+        <div class="clist" id="sch-clist"><div style="text-align:center;color:var(--tx2);font-size:11px;padding:10px">Belum ada konten</div></div>
+        <div style="font-size:10px;color:var(--tx2);margin-top:4px"><i class="fa fa-grip-dots-vertical"></i> Drag untuk ubah urutan</div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn bg2" onclick="closeM('mo-schedule')">Batal</button><button class="btn bp" onclick="submitSch()"><i class="fa fa-save"></i> Simpan Jadwal</button></div>
+  </div>
+</div>
+
+<!-- Modal Set Template per Client -->
+<div class="mo" id="mo-tmpl">
+  <div class="md" style="max-width:500px"><div class="mh"><div class="mti"><i class="fa fa-table-cells"></i> Set Template — <span id="mo-tmpl-nm"></span></div><button class="mc" onclick="closeM('mo-tmpl')">&times;</button></div>
+    <div class="mb"><div class="tg" id="mo-tmpl-p"></div></div>
+    <div class="mf"><button class="btn bg2" onclick="closeM('mo-tmpl')">Batal</button><button class="btn bp" onclick="applyMoTmpl()"><i class="fa fa-check"></i> Terapkan</button></div>
+  </div>
+</div>
+
+<!-- Modal Edit Client -->
+<div class="mo" id="mo-editcl">
+  <div class="md" style="max-width:360px"><div class="mh"><div class="mti"><i class="fa fa-pen"></i> Edit Client</div><button class="mc" onclick="closeM('mo-editcl')">&times;</button></div>
+    <div class="mb"><input type="hidden" id="ec-id">
+      <div class="fg"><label class="fl">Nama</label><input class="fc" id="ec-name"></div>
+      <div class="fg"><label class="fl">Kategori</label>
+        <select class="fc" id="ec-cat"><option value="default">Default</option><option value="lobby">Lobby</option><option value="kasir">Kasir</option><option value="ruang-tunggu">Ruang Tunggu</option><option value="outdoor">Outdoor</option><option value="meeting">Meeting Room</option><option value="kantin">Kantin</option></select>
+      </div>
+    </div>
+    <div class="mf"><button class="btn bg2" onclick="closeM('mo-editcl')">Batal</button><button class="btn bp" onclick="submitEditCl()"><i class="fa fa-save"></i> Simpan</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+// ── Templates ─────────────────────────────────────────────
+const TEMPLATES=[
+  {id:'ticker-bottom',name:'Ticker Bawah',desc:'Konten penuh + RSS ticker bawah',
+   prev:`<div style="width:100%;height:100%;position:relative;background:#0a1628"><div style="position:absolute;inset:0 0 16px 0;display:flex;align-items:center;justify-content:center"><div style="width:55%;height:38%;background:rgba(0,153,255,.15);border-radius:3px"></div></div><div style="position:absolute;inset:auto 0 0 0;height:16px;background:rgba(0,102,204,.7)"></div></div>`},
+  {id:'news',name:'Model Berita',desc:'Info cuaca & clock kanan + ticker',
+   prev:`<div style="width:100%;height:100%;background:#0a1628;display:flex;gap:2px;padding:2px"><div style="flex:1;background:rgba(0,153,255,.1);border-radius:2px;display:flex;align-items:center;justify-content:center"><div style="width:55%;height:40%;background:rgba(0,200,255,.12);border-radius:2px"></div></div><div style="width:25%;background:rgba(0,60,120,.2);border-radius:2px;display:flex;flex-direction:column;gap:3px;padding:4px"><div style="height:8px;background:rgba(0,200,255,.25);border-radius:2px"></div><div style="height:6px;background:rgba(0,200,255,.15);border-radius:2px"></div><div style="height:10px;background:rgba(255,220,68,.2);border-radius:2px;margin-top:auto"></div></div></div>`},
+  {id:'mading',name:'Model Mading',desc:'3 panel info seperti mading digital',
+   prev:`<div style="width:100%;height:100%;background:#0a1628;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:2px;padding:2px"><div style="grid-row:1/3;background:rgba(0,153,255,.12);border-radius:2px;display:flex;align-items:center;justify-content:center"><div style="width:50%;height:50%;background:rgba(0,200,255,.12);border-radius:2px"></div></div><div style="background:rgba(0,80,160,.15);border-radius:2px"></div><div style="background:rgba(0,60,120,.12);border-radius:2px"></div></div>`},
+  {id:'8zone',name:'8 Zona',desc:'8 konten serentak menyesuaikan layar',
+   prev:`<div style="width:100%;height:100%;background:#0a1628;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:1.5px;padding:2px">${Array(8).fill(0).map((_,i)=>`<div style="background:rgba(0,${55+i*16},${110+i*9},.18);border-radius:2px"></div>`).join('')}</div>`},
+  {id:'horizontal',name:'Horizontal',desc:'Layout landscape TV lebar',
+   prev:`<div style="width:100%;height:100%;background:#0a1628;display:flex;gap:2px;padding:2px"><div style="flex:2;background:rgba(0,153,255,.12);border-radius:2px;display:flex;align-items:center;justify-content:center"><div style="width:60%;height:40%;background:rgba(0,200,255,.12);border-radius:2px"></div></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><div style="flex:1;background:rgba(0,80,160,.15);border-radius:2px"></div><div style="flex:1;background:rgba(0,60,120,.12);border-radius:2px"></div><div style="height:14px;background:rgba(0,102,204,.5);border-radius:2px"></div></div></div>`},
+  {id:'vertical',name:'Vertical',desc:'Layout portrait display tegak',
+   prev:`<div style="width:100%;height:100%;background:#0a1628;display:flex;flex-direction:column;gap:2px;padding:2px"><div style="flex:2;background:rgba(0,153,255,.12);border-radius:2px;display:flex;align-items:center;justify-content:center"><div style="width:40%;height:60%;background:rgba(0,200,255,.12);border-radius:2px"></div></div><div style="flex:1;display:flex;gap:2px"><div style="flex:1;background:rgba(0,80,160,.15);border-radius:2px"></div><div style="flex:1;background:rgba(0,60,120,.12);border-radius:2px"></div></div><div style="height:12px;background:rgba(0,102,204,.5);border-radius:2px"></div></div>`},
+];
+
+// ── Socket ────────────────────────────────────────────────
+const socket=io(); socket.emit('admin_connect');
+socket.on('content_added',item=>{
+  addCgCard(item);
+  document.getElementById('st-cnt').textContent=parseInt(document.getElementById('st-cnt').textContent||0)+1;
+  addSchSelectOption(item);
+  toast('Konten ditambahkan!','success');
+});
+socket.on('content_deleted',d=>{document.getElementById('cgcard-'+d.id)?.remove()});
+socket.on('client_connected',c=>{upsertCl(c);upsertDashCl(c);updOnline();toast(`Client "${c.name}" online (${c.screen_width}×${c.screen_height})`,'success')});
+socket.on('client_heartbeat_ack',d=>{const r=document.getElementById('crow-c-'+d.id);if(r){const b=r.querySelector('.bge');if(b){b.className='bge b-on';b.textContent='online'}}updOnline()});
+
+// ── Nav ───────────────────────────────────────────────────
+document.querySelectorAll('.nav-i[data-tab]').forEach(el=>el.addEventListener('click',()=>showTab(el.dataset.tab)));
+function showTab(n){document.querySelectorAll('.tab-c').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.nav-i').forEach(i=>i.classList.remove('active'));document.getElementById('tab-'+n)?.classList.add('active');document.querySelector(`.nav-i[data-tab="${n}"]`)?.classList.add('active')}
+function gTab(el,id){['gi','gc','gs','ga'].forEach(t=>{document.getElementById(t).style.display=t===id?'block':'none'});document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));el.classList.add('active')}
+setInterval(()=>{const e=document.getElementById('live-time');if(e)e.textContent=new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'})},1000);
+
+// ── Toast ─────────────────────────────────────────────────
+function toast(msg,type='info'){
+  const ic={success:'fa-circle-check',error:'fa-circle-xmark',info:'fa-circle-info',warn:'fa-triangle-exclamation'};
+  const cl={success:'var(--ok)',error:'var(--er)',info:'var(--ac)',warn:'var(--wn)'};
+  const el=document.createElement('div');el.className=`ti2 ${type}`;
+  el.innerHTML=`<i class="fa ${ic[type]}" style="color:${cl[type]}"></i>${msg}`;
+  document.getElementById('toast').appendChild(el); setTimeout(()=>el.remove(),4000);
+}
+function openM(id){document.getElementById(id).classList.add('open')}
+function closeM(id){document.getElementById(id).classList.remove('open')}
+function updOnline(){document.getElementById('st-online').textContent=document.querySelectorAll('#clients-tb .b-on').length}
+
+// ── Content grid thumbnails ───────────────────────────────
+function initCgThumbs(){
+  document.querySelectorAll('.cg-card').forEach(card=>{
+    const id=card.dataset.id, type=card.dataset.type;
+    try{
+      const raw=card.dataset.raw;
+      if(!raw) return;
+      const data=JSON.parse(raw);
+      if(type==='image'&&data.url){
+        const img=document.getElementById('cgimg-'+id);
+        if(img){img.src=data.url;img.style.display='block';img.previousElementSibling&&(img.nextElementSibling.style.display='none')}
+      }
+      if(type==='youtube'&&data.url){
+        const m=data.url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        if(m){
+          const img=document.getElementById('cgyt-'+id);
+          const fb=document.getElementById('cgytfb-'+id);
+          if(img){img.src=`https://img.youtube.com/vi/${m[1]}/mqdefault.jpg`;img.style.display='block';if(fb)fb.style.display='none'}
+        }
+      }
+      if(type==='text'&&data.text){
+        const el=document.getElementById('cgtxt-'+id);
+        if(el) el.textContent=data.text;
+      }
+    }catch(e){}
+  });
+}
+initCgThumbs();
+
+function addCgCard(item){
+  const grid=document.getElementById('content-grid');
+  document.getElementById('c-empty')?.remove();
+  const data=typeof item.data==='string'?JSON.parse(item.data||'{}'):(item.data||{});
+  const isMedia=['video','youtube'].includes(item.type);
+  const typeColors={image:'#00c8ff',video:'#ff5252',youtube:'#ff4444',text:'#00e676',rss:'#ffab40',web:'#9652ff'};
+  const typeIcons={image:'fa-image',video:'fa-video',youtube:'fa-youtube',text:'fa-font',rss:'fa-rss',web:'fa-globe'};
+  const div=document.createElement('div');
+  div.className='cg-card'; div.id='cgcard-'+item.id; div.dataset.id=item.id; div.dataset.type=item.type;
+  let thumbHtml='';
+  if(item.type==='image'&&data.url) thumbHtml=`<img src="${data.url}" style="width:100%;height:100%;object-fit:cover">`;
+  else if(item.type==='youtube'&&data.url){
+    const m=data.url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if(m) thumbHtml=`<img src="https://img.youtube.com/vi/${m[1]}/mqdefault.jpg" style="width:100%;height:100%;object-fit:cover">`;
+  }
+  else if(item.type==='text'&&data.text) thumbHtml=`<div style="padding:10px;display:flex;align-items:center;justify-content:center;height:100%"><div style="font-size:14px;font-weight:700;color:#00e676;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical">${data.text}</div></div>`;
+  else thumbHtml=`<div style="font-size:42px;opacity:.35;color:${typeColors[item.type]||'#fff'};display:flex;align-items:center;justify-content:center;height:100%"><i class="fa ${typeIcons[item.type]||'fa-file'}"></i></div>`;
+  const durCell=isMedia?`<div class="cg-dur"><i class="fa fa-film" style="font-size:9px"></i><span style="color:var(--tx2)">auto</span></div>`
+    :`<div class="cg-dur"><i class="fa fa-stopwatch" style="font-size:9px;color:var(--tx2)"></i><input type="number" value="${item.duration}" min="1" max="3600" id="dur-${item.id}" onchange="saveDur('${item.id}')">s</div>`;
+  div.innerHTML=`<div class="cg-thumb">${thumbHtml}<div class="cg-play"><i class="fa fa-eye"></i></div></div>
+    <div class="cg-type-badge" style="color:${typeColors[item.type]||'#fff'}">${item.type}</div>
+    <div class="cg-status"><span class="bge b-ac" id="cgst-${item.id}">●</span></div>
+    <div class="cg-body"><div class="cg-title">${item.title}</div>
+    <div class="cg-meta">${durCell}<div class="cg-actions">
+      <button class="btn bg2 bxs" onclick="toggleContent('${item.id}',this)"><i class="fa fa-pause"></i></button>
+      <button class="btn bd2 bxs" onclick="deleteContent('${item.id}')"><i class="fa fa-trash"></i></button>
+    </div></div></div>`;
+  grid.prepend(div);
+}
+
+function addSchSelectOption(item){
+  const sel=document.getElementById('sch-cnt-sel');
+  if(!sel) return;
+  // Remove if already exists
+  const existing=sel.querySelector(`option[value="${item.id}"]`);
+  if(existing) existing.remove();
+  const opt=document.createElement('option');
+  opt.value=item.id;
+  opt.dataset.type=item.type;
+  opt.dataset.title=item.title;
+  opt.textContent=item.title+' ('+item.type+')';
+  sel.appendChild(opt);
+}
+async function toggleContent(id,btn){
+  const r=await fetch(`/api/content/${id}/toggle`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  const d=await r.json();
+  const st=document.getElementById('cgst-'+id);
+  const ic=btn.querySelector('i');
+  if(d.active){if(st){st.className='bge b-ac';st.textContent='●'};ic.className='fa fa-pause'}
+  else{if(st){st.className='bge b-in';st.textContent='○'};ic.className='fa fa-play'}
+}
+async function deleteContent(id){
+  if(!confirm('Hapus konten ini?')) return;
+  await fetch('/api/content/'+id,{method:'DELETE'});
+}
+async function saveDur(id){
+  const dur=parseInt(document.getElementById('dur-'+id)?.value||10);
+  await fetch(`/api/content/${id}/duration`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({duration:dur})});
+  toast('Durasi disimpan!','success');
+}
+
+// ── YouTube duration fetch ────────────────────────────────
+async function getYTDuration(){
+  const url=document.getElementById('ext-url').value;
+  if(!url){toast('Masukkan URL YouTube dulu','warn');return}
+  const btn=document.getElementById('btn-ytdur');
+  btn.innerHTML='<i class="fa fa-spinner fa-spin"></i>'; btn.disabled=true;
+  try{
+    const r=await fetch('/api/yt_duration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+    const d=await r.json();
+    if(d.success){
+      if(d.title) document.getElementById('ext-title').value=d.title;
+      if(d.duration>0){
+        document.getElementById('ext-dur').value=d.duration;
+        document.getElementById('yt-dur-info').textContent=`✓ ${d.duration}s (${Math.floor(d.duration/60)}m${d.duration%60}s)`;
+      } else {
+        document.getElementById('yt-dur-info').textContent='Durasi tidak terdeteksi, isi manual';
+      }
+      toast(d.title?`Judul: ${d.title}`:'Info diambil!','success');
+    } else toast(d.message||'Gagal ambil durasi','error');
+  }catch(e){toast('Error: '+e.message,'error')}
+  btn.innerHTML='<i class="fa fa-stopwatch"></i>'; btn.disabled=false;
+}
+
+// ── Schedule ──────────────────────────────────────────────
+let _schItems=[];
+async function openAddSch(){
+  _schItems=[];
+  document.getElementById('sch-edit-id').value='';
+  document.getElementById('mo-sch-ti').innerHTML='<i class="fa fa-plus"></i> Buat Jadwal';
+  document.getElementById('sch-name').value='';
+  document.getElementById('sch-start').value='07:00';
+  document.getElementById('sch-end').value='17:00';
+  setDays('1111111');
+  document.getElementById('sch-all-cl').checked=true; toggleSchCl(document.getElementById('sch-all-cl'));
+  await refreshSchSelect();
+  renderSchClist();
+  openM('mo-schedule');
+}
+async function refreshSchSelect(){
+  try{
+    const r=await fetch('/api/content');const items=await r.json();
+    const sel=document.getElementById('sch-cnt-sel');
+    if(!sel) return;
+    sel.innerHTML='<option value="">— pilih konten —</option>';
+    items.forEach(item=>{
+      const opt=document.createElement('option');
+      opt.value=item.id; opt.dataset.type=item.type; opt.dataset.title=item.title;
+      opt.textContent=item.title+' ('+item.type+')';
+      sel.appendChild(opt);
+    });
+  }catch(e){}
+}
+async function openEditSch(sid){
+  await refreshSchSelect();
+  const r=await fetch('/api/schedules'); const all=await r.json();
+  const s=all.find(x=>x.id===sid); if(!s){toast('Data tidak ditemukan','error');return}
+  document.getElementById('sch-edit-id').value=sid;
+  document.getElementById('mo-sch-ti').innerHTML='<i class="fa fa-pen"></i> Edit Jadwal';
+  document.getElementById('sch-name').value=s.name;
+  document.getElementById('sch-start').value=s.time_start||'00:00';
+  document.getElementById('sch-end').value=s.time_end||'23:59';
+  setDays(s.days||'1111111');
+  document.getElementById('sch-all-cl').checked=!!s.all_clients; toggleSchCl(document.getElementById('sch-all-cl'));
+  if(!s.all_clients){const ids=(s.client_ids||'').split(',').map(x=>x.trim());document.querySelectorAll('.sch-cl-cb').forEach(cb=>{cb.checked=ids.includes(cb.value)})}
+  _schItems=s.items||[];
+  renderSchClist();
+  openM('mo-schedule');
+}
+function setDays(d){document.querySelectorAll('.day-btn').forEach((b,i)=>b.classList.toggle('on',d[i]==='1'))}
+document.querySelectorAll('.day-btn').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('on')));
+function toggleSchCl(cb){document.querySelectorAll('.sch-cl-cb').forEach(b=>{b.disabled=cb.checked;if(cb.checked)b.checked=false})}
+function addSchCnt(){
+  const sel=document.getElementById('sch-cnt-sel');const opt=sel.options[sel.selectedIndex];
+  if(!opt||!opt.value){toast('Pilih konten','warn');return}
+  if(_schItems.find(x=>x.id===opt.value)){toast('Sudah ada','warn');return}
+  _schItems.push({id:opt.value,title:opt.dataset.title||opt.text,type:opt.dataset.type||'image'});
+  renderSchClist();
+}
+function removeSchItem(id){_schItems=_schItems.filter(x=>x.id!==id);renderSchClist()}
+const TICONS={image:'fa-image',video:'fa-video',youtube:'fa-youtube',rss:'fa-rss',text:'fa-font',web:'fa-globe'};
+function renderSchClist(){
+  const el=document.getElementById('sch-clist');
+  if(!_schItems.length){el.innerHTML='<div style="text-align:center;color:var(--tx2);font-size:11px;padding:10px">Belum ada konten dipilih</div>';return}
+  el.innerHTML=_schItems.map((item,i)=>`<div class="citem" draggable="true" data-idx="${i}" ondragstart="dragStart(event,${i})" ondragover="event.preventDefault()" ondrop="dragDrop(event,${i})">
+    <span style="color:var(--tx2);font-size:11px"><i class="fa fa-grip-vertical"></i></span>
+    <span style="font-size:10px;font-family:'JetBrains Mono';color:var(--ac2)">${i+1}.</span>
+    <i class="fa ${TICONS[item.type]||'fa-file'}" style="font-size:12px;color:var(--tx2)"></i>
+    <span style="font-size:11.5px;font-weight:600">${item.title}</span>
+    <span class="ci-del" onclick="removeSchItem('${item.id}')"><i class="fa fa-xmark"></i></span>
+  </div>`).join('');
+}
+let _df=null;
+function dragStart(e,i){_df=i}
+function dragDrop(e,i){if(_df===null||_df===i)return;const a=_schItems.splice(_df,1)[0];_schItems.splice(i,0,a);_df=null;renderSchClist()}
+async function submitSch(){
+  const name=document.getElementById('sch-name').value;
+  if(!name){toast('Nama jadwal wajib','warn');return}
+  const days=Array.from(document.querySelectorAll('.day-btn')).map(b=>b.classList.contains('on')?'1':'0').join('');
+  if(days==='0000000'){toast('Pilih minimal 1 hari','warn');return}
+  const allCl=document.getElementById('sch-all-cl').checked;
+  const cids=[...document.querySelectorAll('.sch-cl-cb:checked')].map(b=>b.value).join(',');
+  const payload={name,days,time_start:document.getElementById('sch-start').value,time_end:document.getElementById('sch-end').value,all_clients:allCl,client_ids:allCl?'':cids,content_ids:_schItems.map(x=>x.id)};
+  const sid=document.getElementById('sch-edit-id').value;
+  const r=await fetch(sid?`/api/schedules/${sid}`:'/api/schedules',{method:sid?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const d=await r.json();
+  if(d.success){toast(sid?'Jadwal diupdate!':'Jadwal dibuat!','success');closeM('mo-schedule');location.reload()}
+  else toast('Gagal','error');
+}
+async function deleteSch(sid){if(!confirm('Hapus jadwal?'))return;await fetch(`/api/schedules/${sid}`,{method:'DELETE'});document.getElementById('scard-'+sid)?.remove();toast('Jadwal dihapus','info')}
+async function toggleSch(sid,btn){
+  const r=await fetch(`/api/schedules/${sid}/toggle`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  const d=await r.json();
+  const card=document.getElementById('scard-'+sid);const ic=btn.querySelector('i');
+  if(d.active){card?.classList.remove('inactive');ic.className='fa fa-pause'}else{card?.classList.add('inactive');ic.className='fa fa-play'}
+}
+
+// ── Emergency ─────────────────────────────────────────────
+let _emData=[];
+async function loadEm(){
+  const r=await fetch('/api/emergency');_emData=await r.json();
+  ['emg-dash','em-list','em-test'].forEach(eid=>{
+    const el=document.getElementById(eid);if(!el) return;
+    if(eid==='emg-dash') el.innerHTML=_emData.map(e=>`<div class="emb" style="background:${e.color}22;border-color:${e.color};color:${e.color}" onclick="trigEm(${e.signal})"><div style="font-size:18px;font-weight:900;font-family:'JetBrains Mono'">${e.signal}</div><div style="font-size:8.5px;margin-top:2px">${e.label.replace('Warning ','')}</div></div>`).join('');
+    else if(eid==='em-list') el.innerHTML=_emData.map(e=>`<div style="display:flex;align-items:center;gap:8px;padding:8px;border:1px solid ${e.color}44;border-radius:7px;margin-bottom:6px;background:${e.color}11"><div style="width:9px;height:9px;border-radius:50%;background:${e.color};flex-shrink:0"></div><b>S${e.signal}</b><span style="font-size:11px;color:var(--tx2)">${e.label}</span><button class="btn bxs" style="margin-left:auto;background:${e.color}22;border:1px solid ${e.color};color:${e.color}" onclick="trigEm(${e.signal})"><i class="fa fa-broadcast-tower"></i></button></div>`).join('');
+    else el.innerHTML=_emData.map(e=>`<button class="btn bxs" style="background:${e.color}22;border:1px solid ${e.color};color:${e.color}" onclick="trigEm(${e.signal})">S${e.signal}</button>`).join('');
+  });
+}
+async function trigEm(s){const r=await fetch('/api/emergency/trigger',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({signal:s})});const d=await r.json();if(d.success)toast(`Emergency S${s}: ${d.emergency.label}`,s===5?'success':'warn')}
+loadEm();
+
+// ── Template picker ───────────────────────────────────────
+function renderTmpl(cid,cur='ticker-bottom'){
+  const el=document.getElementById(cid);if(!el)return;
+  el.innerHTML=TEMPLATES.map(t=>`<div class="tc2 ${t.id===cur?'sel':''}" onclick="selTmpl(this,'${cid}')" data-tmpl="${t.id}"><div class="tp">${t.prev}</div><div class="tn">${t.name}</div><div class="tdsc">${t.desc}</div></div>`).join('');
+}
+function selTmpl(el,cid){document.querySelectorAll(`#${cid} .tc2`).forEach(c=>c.classList.remove('sel'));el.classList.add('sel')}
+renderTmpl('tmpl-picker'); renderTmpl('mo-tmpl-p');
+
+async function applyTemplate(){
+  const cl=document.querySelector('input[name="tmpl-cl"]:checked');
+  const tc=document.querySelector('#tmpl-picker .tc2.sel');
+  if(!cl){toast('Pilih client target','warn');return}if(!tc){toast('Pilih template','warn');return}
+  const tmpl=tc.dataset.tmpl;
+  if(cl.value==='all'){const r=await fetch('/api/clients');const cs=await r.json();for(const c of cs)await fetch(`/api/clients/${c.id}/template`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({template:tmpl})});toast(`Template "${tmpl}" → semua client`,'success')}
+  else{await fetch(`/api/clients/${cl.value}/template`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({template:tmpl})});toast(`Template "${tmpl}" diterapkan!`,'success')}
+}
+let _moTmplCid=null;
+function openSetTmpl(cid,name){_moTmplCid=cid;document.getElementById('mo-tmpl-nm').textContent=name;renderTmpl('mo-tmpl-p');openM('mo-tmpl')}
+async function applyMoTmpl(){const tc=document.querySelector('#mo-tmpl-p .tc2.sel');if(!tc){toast('Pilih template','warn');return}
+  await fetch(`/api/clients/${_moTmplCid}/template`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({template:tc.dataset.tmpl})});
+  const row=document.getElementById('crow-c-'+_moTmplCid);if(row){const td=row.querySelectorAll('td')[3];if(td)td.textContent=tc.dataset.tmpl}
+  toast('Template diterapkan!','success');closeM('mo-tmpl');
+}
+
+// ── Background gradient FIXED ─────────────────────────────
+async function applyBgOpacity(){
+  const pct=parseFloat(document.getElementById('bg-opacity')?.value||40);
+  const opacity=(pct/100).toFixed(2);
+  // Fetch current bg_image from server to send together
+  const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({bg_opacity:opacity})});
+  const d=await r.json();
+  toast(d.success?`✓ Transparansi ${pct.toFixed(0)}% diterapkan ke semua client!`:'Gagal',d.success?'success':'error');
+}
+async function applyBgGradient(){
+  const c1=document.getElementById('bg-c1').value;
+  const c2=document.getElementById('bg-c2').value;
+  // Clear bg_image when gradient is applied
+  const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({bg_gradient:`${c1},${c2}`, bg_image:''})});
+  const d=await r.json();
+  toast(d.success?'✓ Gradient diterapkan ke semua client!':'Gagal',d.success?'success':'error');
+}
+async function uploadBg(inp){
+  const fd=new FormData();fd.append('file',inp.files[0]);
+  toast('Mengupload background...','info');
+  const r=await fetch('/upload',{method:'POST',body:fd});const d=await r.json();
+  if(d.success){
+    // Send bg_image + current opacity together so client updates in one event
+    const opacity=(parseFloat(document.getElementById('bg-opacity')?.value||40)/100).toFixed(2);
+    const r2=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({bg_image:d.url, bg_opacity:opacity, bg_gradient:''})});
+    const d2=await r2.json();
+    toast(d2.success?'✓ Background diterapkan ke semua client!':'Gagal',d2.success?'success':'error');
+  } else toast('Upload gagal','error');
+}
+
+// ── Client ────────────────────────────────────────────────
+function upsertCl(c){
+  document.getElementById('cl-empty')?.remove();
+  let row=document.getElementById('crow-c-'+c.id);
+  if(!row){row=document.createElement('tr');row.id='crow-c-'+c.id;row.dataset.id=c.id;document.getElementById('clients-tb')?.prepend(row)}
+  row.innerHTML=`<td style="font-weight:600"><i class="fa fa-desktop" style="color:var(--ac);margin-right:4px"></i>${c.name}</td><td style="font-family:'JetBrains Mono';font-size:10.5px">${c.ip}</td><td><span class="ssb">${c.screen_width||'?'}×${c.screen_height||'?'}</span></td><td style="font-size:10.5px;color:var(--ac2)">${c.template||'ticker-bottom'}</td><td style="font-size:10px;color:var(--tx2)">${(c.last_seen||'').substring(0,19)}</td><td><span class="bge b-${c.status}">${c.status}</span></td><td style="width:90px"><input type="range" min="0" max="100" value="${c.volume||70}" onchange="setVol('${c.id}',this.value)"></td><td><div style="display:flex;gap:4px"><button class="btn bp bxs" onclick="reloadClient('${c.id}')"><i class="fa fa-rotate"></i></button><button class="btn bw bxs" onclick="openSetTmpl('${c.id}','${c.name}')"><i class="fa fa-table-cells"></i></button><button class="btn bg2 bxs" onclick="openEditCl('${c.id}','${c.name}','${c.category||'default'}')"><i class="fa fa-pen"></i></button></div></td>`;
+}
+function upsertDashCl(c){
+  const g=document.getElementById('dash-cg');if(!g)return;
+  let card=document.getElementById('dcl-'+c.id);
+  if(!card){card=document.createElement('div');card.id='dcl-'+c.id;g.appendChild(card)}
+  card.style.cssText='background:var(--sf2);border:1px solid var(--bd);border-radius:9px;padding:10px';
+  card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span class="bge b-${c.status}">${c.status}</span><span class="ssb">${c.screen_width||'?'}×${c.screen_height||'?'}</span></div><div style="font-weight:700;font-size:12px;margin-bottom:2px"><i class="fa fa-desktop" style="color:var(--ac)"></i> ${c.name}</div><div style="font-size:9.5px;color:var(--tx2);font-family:'JetBrains Mono'">${c.ip}</div><div style="font-size:9.5px;color:var(--tx2);margin-top:2px">Tmpl: <b style="color:var(--ac2)">${c.template||'ticker-bottom'}</b></div><div style="display:flex;gap:4px;margin-top:6px"><button class="btn bp bxs" onclick="reloadClient('${c.id}')"><i class="fa fa-rotate"></i></button><button class="btn bw bxs" onclick="openSetTmpl('${c.id}','${c.name}')"><i class="fa fa-table-cells"></i></button></div>`;
+}
+{% for c in clients %}upsertDashCl({id:'{{ c.id }}',name:{{ c.name|tojson }},ip:'{{ c.ip }}',status:'{{ c.status }}',volume:{{ c.volume }},screen_width:{{ c.screen_width or 0 }},screen_height:{{ c.screen_height or 0 }},template:'{{ c.template or 'ticker-bottom' }}'});{% endfor %}
+updOnline();
+async function reloadClient(id){await fetch('/api/reload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({client_id:id})});toast('Reload dikirim','info')}
+async function reloadAll(){await fetch('/api/reload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});toast('Reload semua','info')}
+async function setVol(cid,vol){await fetch('/api/client/volume',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({client_id:cid,volume:parseInt(vol)})})}
+async function refreshClients(){const r=await fetch('/api/clients');const cs=await r.json();document.getElementById('dash-cg').innerHTML='';cs.forEach(c=>{upsertCl(c);upsertDashCl(c)});updOnline();toast('Refresh ok','info')}
+function openEditCl(cid,name,cat){document.getElementById('ec-id').value=cid;document.getElementById('ec-name').value=name;document.getElementById('ec-cat').value=cat||'default';openM('mo-editcl')}
+async function submitEditCl(){const cid=document.getElementById('ec-id').value;await fetch(`/api/clients/${cid}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('ec-name').value,category:document.getElementById('ec-cat').value})});toast('Diupdate!','success');closeM('mo-editcl')}
+
+// ── Register ──────────────────────────────────────────────
+async function doRegister(){const code=document.getElementById('inp-reg').value;const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});const d=await r.json();toast(d.message,d.success?'success':'error');if(d.success)setTimeout(()=>location.reload(),2500)}
+
+// ── Settings ──────────────────────────────────────────────
+async function saveSt(obj){const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});const d=await r.json();toast(d.success?'Disimpan!':'Gagal',d.success?'success':'error')}
+function saveRss(){
+  const payload={
+    rss_url:document.getElementById('rss_url')?.value||'',
+    custom_rss:document.getElementById('custom_rss')?.value||'',
+    running_text:document.getElementById('rt_text')?.value||'',
+    ticker_speed:document.getElementById('ticker_speed').value,
+    ticker_show_rss_url:document.getElementById('chk-rss-url')?.checked?'1':'0',
+    ticker_show_custom_rss:document.getElementById('chk-custom-rss')?.checked?'1':'0',
+    ticker_show_running:document.getElementById('chk-running')?.checked?'1':'0',
+  };
+  saveSt(payload).then(()=>{ updateSourceInfo(); });
+}
+function toggleRssBox(name,checked){
+  const fields=document.getElementById('fields-'+name);
+  if(fields) fields.style.display=checked?'':'none';
+}
+function setSpeed(v){
+  const el=document.getElementById('ticker_speed');
+  if(el){el.value=v;document.getElementById('ts_v').textContent=v}
+}
+async function previewRss(inputId){
+  const url=document.getElementById(inputId)?.value;
+  if(!url){toast('URL kosong','warn');return}
+  const divId='prev-'+inputId.replace('_','-');
+  const div=document.getElementById(divId);
+  if(!div) return;
+  div.style.display='block';
+  div.innerHTML='<i class="fa fa-spinner fa-spin"></i> Memuat...';
+  try{
+    const r=await fetch('/api/rss_proxy?url='+encodeURIComponent(url));
+    const d=await r.json();
+    if(d.success&&d.items.length){
+      div.innerHTML=d.items.slice(0,8).map((it,i)=>`
+        <div style="padding:4px 0;border-bottom:1px solid rgba(26,45,74,.5)">
+          <div style="font-weight:600;color:var(--tx);font-size:11.5px">${i+1}. ${it.title||'(no title)'}</div>
+          ${it.description?`<div style="color:var(--tx2);font-size:10.5px;margin-top:2px;line-height:1.5">${it.description.substring(0,200)}${it.description.length>200?'...':''}</div>`:''}
+        </div>`).join('');
+    } else div.innerHTML=`<span style="color:var(--er)">Gagal memuat: ${d.error||'tidak ada data'}</span>`;
+  }catch(e){div.innerHTML=`<span style="color:var(--er)">Error: ${e.message}</span>`}
+}
+
+function updateSourceInfo(){
+  const div=document.getElementById('ticker-source-info');
+  if(!div) return;
+  const active=[];
+  if(document.getElementById('chk-rss-url')?.checked) active.push('<i class="fa fa-rss" style="color:var(--wn)"></i> URL RSS: <b style="color:var(--tx)">'+( document.getElementById('rss_url')?.value||'-')+'</b>');
+  if(document.getElementById('chk-custom-rss')?.checked) active.push('<i class="fa fa-newspaper" style="color:var(--ac)"></i> Custom RSS: <b style="color:var(--tx)">'+(document.getElementById('custom_rss')?.value||'-')+'</b>');
+  if(document.getElementById('chk-running')?.checked){
+    const t=document.getElementById('rt_text')?.value||'';
+    active.push('<i class="fa fa-text-width" style="color:var(--ok)"></i> Running Text: <b style="color:var(--tx)">'+t.substring(0,60)+(t.length>60?'...':'')+'</b>');
+  }
+  div.innerHTML=active.length?active.join('<br>'):'<span style="color:var(--er)"><i class="fa fa-circle-xmark"></i> Tidak ada sumber aktif — ticker tidak akan tampil</span>';
+}
+// Auto-init running tab when opened
+document.querySelector('.nav-i[data-tab="running"]')?.addEventListener('click',()=>{
+  setTimeout(()=>{updateSourceInfo();},100);
+});
+function saveWeather(){saveSt({weather_city:document.getElementById('weather_city').value,weather_country:document.getElementById('weather_country').value})}
+function saveStock(){saveSt({stock_symbols:document.getElementById('stock_symbols').value})}
+function saveSocial(){saveSt({twitter_widget:document.getElementById('twitter_widget').value,facebook_page:document.getElementById('facebook_page').value})}
+function saveEmApi(){saveSt({emergency_api_url:document.getElementById('em_api').value})}
+function updClockPrev(){const c=document.getElementById('clock_color').value;const p=document.getElementById('clock-preview');if(p)p.style.color=c}
+document.getElementById('clock_color')?.addEventListener('input',updClockPrev);
+async function saveClock(){await saveSt({clock_color:document.getElementById('clock_color').value,clock_format:document.getElementById('clock_format').value})}
+
+// ── Upload Media ──────────────────────────────────────────
+async function addExtContent(){
+  const url=document.getElementById('ext-url').value;const title=document.getElementById('ext-title').value||url;
+  const dur=parseInt(document.getElementById('ext-dur').value)||30;
+  if(!url){toast('Masukkan URL','warn');return}
+  const isYT=/youtube\.com|youtu\.be/.test(url);const isVid=/\.(mp4|mkv|avi|webm|mov)/i.test(url);
+  const type=isYT?'youtube':(isVid?'video':'image');
+  await fetch('/api/content',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,title,data:{url},duration:dur})});
+  toast('Ditambahkan!','success');document.getElementById('ext-url').value='';document.getElementById('ext-title').value='';document.getElementById('yt-dur-info').textContent='';
+}
+async function uploadMedia(files){
+  for(const f of files){
+    const fd=new FormData();fd.append('file',f);
+    document.getElementById('up-prog').innerHTML=`<div style="font-size:11px;color:var(--tx2)"><i class="fa fa-spinner fa-spin"></i> ${f.name}...</div>`;
+    const r=await fetch('/upload',{method:'POST',body:fd});const d=await r.json();
+    if(d.success){
+      await fetch('/api/content',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:f.type.startsWith('video')?'video':'image',title:f.name,data:{url:d.url},duration:15})});
+      document.getElementById('up-prog').innerHTML=`<div style="font-size:11px;color:var(--ok)"><i class="fa fa-circle-check"></i> ${f.name} ok!</div>`;
+    }
+  }
+}
+function handleDrop(e){e.preventDefault();document.getElementById('drop-area').style.borderColor='var(--bd)';uploadMedia(e.dataTransfer.files)}
+
+// ── QR ────────────────────────────────────────────────────
+function genQR(){const t=document.getElementById('qr-txt').value;if(!t){toast('Isi teks dulu','warn');return}
+  document.getElementById('qr-img').src=`https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(t)}&color=0099ff&bgcolor=080c14`;
+  document.getElementById('qr-prev').style.display='block'}
+async function addQR(){const t=document.getElementById('qr-txt').value,ti=document.getElementById('qr-title').value||'QR Code';if(!t){toast('Buat QR dulu!','warn');return}
+  await fetch('/api/content',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'image',title:ti,data:{url:`https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(t)}`},duration:15})});
+  toast('QR ditambahkan!','success')}
+</script>
+</body>
+</html>

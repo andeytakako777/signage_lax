@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login - LAX Digital Signage</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Exo 2',sans-serif;background:#060d1a;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,153,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,153,255,0.04) 1px,transparent 1px);background-size:50px 50px;pointer-events:none;}
+.glow-bg{position:fixed;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(0,153,255,0.08) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.card{position:relative;z-index:10;width:400px;background:rgba(13,20,33,0.9);border:1px solid rgba(0,153,255,0.25);border-radius:20px;padding:40px;backdrop-filter:blur(20px);box-shadow:0 20px 80px rgba(0,0,0,0.8),0 0 40px rgba(0,153,255,0.1);}
+.logo{text-align:center;margin-bottom:30px;}
+.logo img{height:65px;filter:drop-shadow(0 0 20px rgba(0,153,255,0.4));}
+.logo h1{font-family:'Orbitron';font-size:13px;letter-spacing:4px;color:rgba(0,200,255,0.8);margin-top:10px;font-weight:400;}
+.logo p{font-size:10px;color:rgba(120,160,200,0.5);margin-top:4px;letter-spacing:2px;}
+.form-group{margin-bottom:18px;}
+.form-label{display:block;font-size:10px;font-weight:700;letter-spacing:2px;color:rgba(100,160,220,0.7);margin-bottom:7px;text-transform:uppercase;}
+.form-control{width:100%;background:rgba(6,13,26,0.8);border:1px solid rgba(0,153,255,0.2);border-radius:10px;padding:12px 16px 12px 44px;color:#e2eeff;font-family:'Exo 2';font-size:14px;outline:none;transition:all .2s;}
+.form-control:focus{border-color:rgba(0,153,255,0.6);box-shadow:0 0 0 3px rgba(0,153,255,0.1);background:rgba(6,13,26,0.95);}
+.input-wrap{position:relative;}
+.input-wrap i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:rgba(0,153,255,0.5);font-size:15px;}
+.btn{width:100%;padding:13px;border:none;border-radius:10px;background:linear-gradient(135deg,#0055aa,#0099ff);color:#fff;font-family:'Exo 2';font-size:14px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all .2s;margin-top:8px;text-transform:uppercase;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 25px rgba(0,153,255,0.4);}
+.error{background:rgba(255,82,82,0.1);border:1px solid rgba(255,82,82,0.3);border-radius:10px;padding:10px 14px;font-size:13px;color:#ff8a80;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.footer{text-align:center;margin-top:24px;font-size:11px;color:rgba(100,150,200,0.4);line-height:1.8;}
+.footer a{color:rgba(0,153,255,0.6);text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="glow-bg"></div>
+<div class="card">
+  <div class="logo">
+    <img src="/static/images/lax_logo.png" alt="LTI">
+    <h1>DIGITAL SIGNAGE</h1>
+    <p>PT. LAX TEKNOLOGI INDONESIA · V1.2</p>
+  </div>
+  {% if error %}
+  <div class="error"><i class="fa fa-circle-xmark"></i> {{ error }}</div>
+  {% endif %}
+  <form method="POST">
+    <div class="form-group">
+      <label class="form-label">Password Admin</label>
+      <div class="input-wrap">
+        <i class="fa fa-lock"></i>
+        <input type="password" class="form-control" name="password" placeholder="Masukkan password..." autofocus required>
+      </div>
+    </div>
+    <button type="submit" class="btn"><i class="fa fa-right-to-bracket"></i> &nbsp;MASUK</button>
+  </form>
+  <div class="footer">
+    Password default: <b style="color:rgba(0,200,255,0.6);">admin123</b><br>
+    <a href="https://lax.co.id" target="_blank">lax.co.id</a> · Service Excellence
+  </div>
+</div>
+</body>
+</html>
