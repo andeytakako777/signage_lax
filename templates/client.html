@@ -242,6 +242,9 @@ body.layout-vertical #zone-vertical{display:flex}
         <div id="stocks-inner"><div style="font-size:.8vw;color:rgba(200,220,255,.2)">Memuat saham...</div></div>
       </div>
     </div>
+    <div id="bar-end-logo" style="flex-shrink:0;width:0;overflow:hidden;border-left:0px solid rgba(0,153,255,.2);display:flex;align-items:center;justify-content:center;transition:width .4s ease,border .4s ease;background:rgba(0,153,255,.04)">
+      <img id="bar-end-logo-img" src="" alt="" style="height:70%;max-height:5vh;object-fit:contain;display:none">
+    </div>
   </div>
 
   <div id="ticker-strip">
@@ -293,7 +296,8 @@ socket.on('registered',d=>{
   currentTemplate=d.template||'ticker-bottom'; volume=d.volume||70;
   const keys=['clock_color','clock_format','bg_image','bg_gradient','bg_opacity',
     'rss_url','custom_rss','running_text','ticker_speed',
-    'ticker_show_rss_url','ticker_show_custom_rss','ticker_show_running'];
+    'ticker_show_rss_url','ticker_show_custom_rss','ticker_show_running',
+    'stock_symbols','weather_city','weather_country','end_bar_logo'];
   keys.forEach(k=>{ if(d[k]!==undefined) settings[k]=d[k]; });
   applyTemplate(currentTemplate); applyClockColor(); applySettings();
   loadSchedules();
@@ -302,7 +306,7 @@ socket.on('registered',d=>{
 });
 socket.on('content_update',()=>{_playlistKey='';loadSchedules(true)});
 socket.on('schedule_update',()=>{_playlistKey='';loadSchedules(true)});
-socket.on('settings_update',s=>{Object.keys(s).forEach(k=>settings[k]=s[k]);applySettings()});
+socket.on('settings_update',s=>{Object.keys(s).forEach(k=>settings[k]=s[k]);applySettings();});
 socket.on('set_template',d=>{currentTemplate=d.template;applyTemplate(d.template)});
 socket.on('reload',()=>location.reload());
 socket.on('set_volume',d=>{volume=d.volume;applyVolume()});
@@ -510,21 +514,21 @@ function applyClockColor(){
 // ── Weather ───────────────────────────────────────────────
 async function loadWeather(){
   try{
-    const city=settings.weather_city||'Jakarta';
-    const r=await fetch(`https://wttr.in/${encodeURIComponent(city)}?format=j1`);
-    const d=await r.json();const cur=d.current_condition[0];
-    const desc=(cur.weatherDesc[0].value||'').toLowerCase();
-    const icon=desc.includes('thunder')?'⛈️':desc.includes('rain')||desc.includes('drizzle')?'🌧️':desc.includes('cloud')||desc.includes('overcast')?'⛅':cur.temp_C>34?'🌡️':'☀️';
-    const temp=cur.temp_C+'°C', city2=city+', '+(settings.weather_country||'ID'), dsc=(cur.weatherDesc[0].value||'').substring(0,16);
+    const city=(settings.weather_city||'Jakarta').trim();
+    const country=(settings.weather_country||'ID').trim();
+    const r=await fetch(`/api/weather_proxy?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}`);
+    const d=await r.json();
+    if(!d.success) throw new Error(d.error||'fail');
+    const {temp,desc,icon,city:cityLabel,country:countryLabel}=d;
     document.getElementById('wtemp').textContent=temp;
-    document.getElementById('wcity').textContent=city;
-    document.getElementById('wdesc').textContent=dsc;
+    document.getElementById('wcity').textContent=cityLabel;
+    document.getElementById('wdesc').textContent=desc;
     document.getElementById('weather-icon').textContent=icon;
     const ni=document.getElementById('nwtemp');if(ni)ni.textContent=temp;
-    const nc2=document.getElementById('nwcity');if(nc2)nc2.textContent=city2;
-    const nd2=document.getElementById('nwdesc');if(nd2)nd2.textContent=dsc;
+    const nc2=document.getElementById('nwcity');if(nc2)nc2.textContent=cityLabel+', '+countryLabel;
+    const nd2=document.getElementById('nwdesc');if(nd2)nd2.textContent=desc;
     const ni2=document.getElementById('news-weather-icon');if(ni2)ni2.textContent=icon;
-  }catch(e){}
+  }catch(e){console.warn('[LAX] weather:',e)}
 }
 loadWeather(); setInterval(loadWeather,600000);
 
@@ -671,6 +675,44 @@ const ALL_BG_ZONES=['zone-main','news-main-area','mading-0','mading-1','mading-2
   'hz-main','hz-side-top','hz-side-bot','vt-main','vt-bot-left','vt-bot-right',
   'zone-mading','zone-8zone','zone-horizontal','zone-vertical'];
 
+// ── End bar logo ──────────────────────────────────────────
+function applyEndBarLogo(){
+  const wrap=document.getElementById('bar-end-logo');
+  const img=document.getElementById('bar-end-logo-img');
+  const url=(settings.end_bar_logo||'').trim();
+  if(wrap&&img){
+    if(url){
+      img.src=url; img.style.display='block';
+      wrap.style.width='9%'; wrap.style.borderLeft='1px solid rgba(0,153,255,.2)';
+    } else {
+      img.src=''; img.style.display='none';
+      wrap.style.width='0'; wrap.style.borderLeft='0px solid transparent';
+    }
+  }
+}
+
+// ── Background → stock bar ────────────────────────────────
+function applyStockBarBg(){
+  const bar=document.getElementById('bar-stocks');
+  if(!bar) return;
+  const hasBg=settings.bg_image&&settings.bg_image.trim()!=='';
+  const hasGrad=settings.bg_gradient&&settings.bg_gradient.trim()!=='';
+  if(hasBg){
+    bar.style.backgroundImage=`url(${settings.bg_image})`;
+    bar.style.backgroundSize='cover';
+    bar.style.backgroundPosition='center';
+    bar.style.backgroundRepeat='no-repeat';
+  } else if(hasGrad){
+    const g=settings.bg_gradient,sh=g.indexOf('#',1);
+    let c1,c2;
+    if(sh>0){c1=g.slice(0,sh).replace(/,$/,'').trim();c2=g.slice(sh).trim()}
+    else{const p=g.split(',');c1=p[0]||'#0a1628';c2=p.slice(1).join(',')||'#001133'}
+    bar.style.backgroundImage=`linear-gradient(135deg,${c1},${c2})`;
+  } else {
+    bar.style.backgroundImage='';
+  }
+}
+
 function applySettings(){
   const disp=document.getElementById('display');
   const hasBg=settings.bg_image&&settings.bg_image.trim()!=='';
@@ -693,7 +735,9 @@ function applySettings(){
     ALL_BG_ZONES.forEach(z=>{const el=document.getElementById(z);if(el)el.style.background=''});
     document.querySelectorAll('.mading-cell,.zone8-cell').forEach(el=>el.style.background='');
   }
+  applyStockBarBg(); applyEndBarLogo();
   applyClockColor(); loadSocial(); loadStocks(); loadTicker();
+  loadWeather();
 }
 function applyZoneTransparency(opacity){
   const alpha=Math.max(0,Math.min(1,parseFloat(opacity)||0.4));

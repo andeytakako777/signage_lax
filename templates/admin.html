@@ -539,6 +539,14 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 <!-- TEMPLATE LAYAR -->
 <div id="tab-template" class="tab-c">
   <div style="margin-bottom:12px;font-size:12px;color:var(--tx2)"><i class="fa fa-info-circle" style="color:var(--ac)"></i> Template diterapkan per client. Pilih client → pilih template → terapkan.</div>
+  <!-- Saham IDX Preview -->
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:9px 12px;background:rgba(0,153,255,.05);border:1px solid rgba(0,153,255,.18);border-radius:8px">
+    <i class="fa fa-chart-line" style="color:var(--ac)"></i>
+    <span style="font-size:10px;color:var(--tx2);font-weight:600;text-transform:uppercase;letter-spacing:1px">Saham IDX aktif:</span>
+    <div id="tmpl-stock-preview" style="display:flex;gap:5px;flex-wrap:wrap;flex:1">
+      <span style="font-size:10px;color:var(--tx2);font-style:italic">Membuka tab...</span>
+    </div>
+  </div>
   <div class="g2">
     <div class="card"><div class="ch"><div class="ct"><i class="fa fa-desktop"></i> Pilih Client Target</div></div>
       <div class="cb">
@@ -563,29 +571,64 @@ input[type=range]{width:100%;accent-color:var(--ac)}
       </div>
     </div>
   </div>
-  <!-- Background -->
-  <div class="card" style="margin-top:16px"><div class="ch"><div class="ct"><i class="fa fa-image"></i> Background Template</div></div>
+  <!-- Background & End Bar Logo -->
+  <div class="card" style="margin-top:16px"><div class="ch"><div class="ct"><i class="fa fa-image"></i> Background &amp; Bar Logo</div><button class="btn bg2 bsm" onclick="refreshMediaList()"><i class="fa fa-rotate"></i> Refresh Media</button></div>
     <div class="cb">
-      <div class="g2" style="margin:0;margin-bottom:14px">
-        <div class="fg" style="margin:0"><label class="fl">Upload Background Image</label>
-          <input type="file" class="fc" id="bg-up" accept="image/*" onchange="uploadBg(this)"></div>
-        <div class="fg" style="margin:0"><label class="fl">Warna Gradient</label>
-          <div style="display:flex;gap:7px;align-items:center">
-            <input type="color" id="bg-c1" value="#0a1628" style="height:34px;width:54px;padding:2px;border:1px solid var(--bd);border-radius:5px;background:var(--bg)">
-            <span style="color:var(--tx2)">→</span>
-            <input type="color" id="bg-c2" value="#001133" style="height:34px;width:54px;padding:2px;border:1px solid var(--bd);border-radius:5px;background:var(--bg)">
-            <button class="btn bp bsm" onclick="applyBgGradient()"><i class="fa fa-check"></i> Apply</button>
-          </div>
+
+      <!-- Background Image: select from content -->
+      <div class="fg" style="margin-bottom:14px">
+        <label class="fl"><i class="fa fa-panorama" style="color:var(--ac)"></i> Background — Pilih dari Konten Media</label>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+          <select class="fc" id="bg-media-select" style="flex:1" onchange="previewBgSelect(this)">
+            <option value="">— Tidak ada (gunakan gradient) —</option>
+          </select>
+          <button class="btn bp bsm" onclick="applyBgFromSelect()"><i class="fa fa-check"></i> Apply</button>
+          <button class="btn bd2 bsm" onclick="clearBg()"><i class="fa fa-xmark"></i> Hapus</button>
+        </div>
+        <div id="bg-media-preview" style="display:none;margin-bottom:8px">
+          <img id="bg-media-preview-img" src="" style="height:80px;border-radius:7px;border:1px solid var(--bd);object-fit:cover;max-width:180px">
+          <div id="bg-media-preview-name" style="font-size:10px;color:var(--tx2);margin-top:4px"></div>
         </div>
       </div>
-      <div class="fg" style="margin:0;border-top:1px solid var(--bd);padding-top:12px">
+
+      <!-- Gradient fallback -->
+      <div class="fg" style="margin:0 0 14px 0;padding-top:12px;border-top:1px solid var(--bd)">
+        <label class="fl"><i class="fa fa-palette" style="color:var(--ac)"></i> Atau Warna Gradient</label>
+        <div style="display:flex;gap:7px;align-items:center">
+          <input type="color" id="bg-c1" value="#0a1628" style="height:34px;width:54px;padding:2px;border:1px solid var(--bd);border-radius:5px;background:var(--bg)">
+          <span style="color:var(--tx2)">→</span>
+          <input type="color" id="bg-c2" value="#001133" style="height:34px;width:54px;padding:2px;border:1px solid var(--bd);border-radius:5px;background:var(--bg)">
+          <button class="btn bp bsm" onclick="applyBgGradient()"><i class="fa fa-check"></i> Apply</button>
+        </div>
+      </div>
+
+      <!-- Opacity slider -->
+      <div class="fg" style="margin:0 0 14px 0;border-top:1px solid var(--bd);padding-top:12px">
         <label class="fl">Transparansi Panel Utama — <span id="bg-op-val">40</span>%</label>
         <div style="display:flex;gap:10px;align-items:center;margin-bottom:5px">
           <input type="range" min="0" max="100" value="40" id="bg-opacity" oninput="document.getElementById('bg-op-val').textContent=this.value" style="flex:1;accent-color:var(--ac)">
           <button class="btn bp bsm" onclick="applyBgOpacity()"><i class="fa fa-check"></i> Apply</button>
         </div>
-        <div style="font-size:10px;color:var(--tx2)">0% = panel transparan penuh &nbsp;|&nbsp; 40% = default &nbsp;|&nbsp; 100% = gelap penuh</div>
+        <div style="font-size:10px;color:var(--tx2)">0% = transparan penuh &nbsp;|&nbsp; 40% = default &nbsp;|&nbsp; 100% = gelap penuh</div>
       </div>
+
+      <!-- End Bar Logo -->
+      <div class="fg" style="margin:0;border-top:1px solid var(--bd);padding-top:12px">
+        <label class="fl"><i class="fa fa-image" style="color:var(--ac)"></i> End Bar Logo — Pilih dari Konten Media</label>
+        <div style="font-size:10px;color:var(--tx2);margin-bottom:7px">Gambar yang muncul di ujung kanan bar bawah (di samping saham)</div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+          <select class="fc" id="endlogo-media-select" style="flex:1" onchange="previewEndLogoSelect(this)">
+            <option value="">— Tidak ada logo —</option>
+          </select>
+          <button class="btn bp bsm" onclick="applyEndLogoFromSelect()"><i class="fa fa-check"></i> Apply</button>
+          <button class="btn bd2 bsm" onclick="clearEndLogo()"><i class="fa fa-xmark"></i> Hapus</button>
+        </div>
+        <div id="endlogo-preview" style="display:none">
+          <img id="endlogo-preview-img" src="" style="height:52px;border-radius:7px;border:1px solid var(--bd);object-fit:contain;background:rgba(0,153,255,.06);padding:4px;max-width:120px">
+          <div id="endlogo-preview-name" style="font-size:10px;color:var(--tx2);margin-top:4px"></div>
+        </div>
+      </div>
+
     </div>
   </div>
 </div>
@@ -828,7 +871,18 @@ socket.on('client_heartbeat_ack',d=>{const r=document.getElementById('crow-c-'+d
 
 // ── Nav ───────────────────────────────────────────────────
 document.querySelectorAll('.nav-i[data-tab]').forEach(el=>el.addEventListener('click',()=>showTab(el.dataset.tab)));
-function showTab(n){document.querySelectorAll('.tab-c').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.nav-i').forEach(i=>i.classList.remove('active'));document.getElementById('tab-'+n)?.classList.add('active');document.querySelector(`.nav-i[data-tab="${n}"]`)?.classList.add('active')}
+function showTab(n){document.querySelectorAll('.tab-c').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.nav-i').forEach(i=>i.classList.remove('active'));document.getElementById('tab-'+n)?.classList.add('active');document.querySelector(`.nav-i[data-tab="${n}"]`)?.classList.add('active');
+  if(n==='template'){refreshMediaList();preloadStockPreview();}
+}
+async function preloadStockPreview(){
+  try{
+    const r=await fetch('/api/settings_get?keys=stock_symbols');
+    const d=await r.json();
+    const syms=(d.stock_symbols||'BBCA,TLKM,ASII,BMRI').split(',').map(s=>s.trim()).filter(Boolean);
+    const prev=document.getElementById('tmpl-stock-preview');
+    if(prev) prev.innerHTML=syms.map(s=>`<span style="background:rgba(0,153,255,.15);border:1px solid rgba(0,153,255,.3);border-radius:5px;padding:2px 8px;font-size:10px;font-family:'JetBrains Mono';color:var(--ac2)">${s.replace('.JK','')}</span>`).join('');
+  }catch(e){}
+}
 function gTab(el,id){['gi','gc','gs','ga'].forEach(t=>{document.getElementById(t).style.display=t===id?'block':'none'});document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));el.classList.add('active')}
 setInterval(()=>{const e=document.getElementById('live-time');if(e)e.textContent=new Date().toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit'})},1000);
 
@@ -974,7 +1028,7 @@ async function openAddSch(){
 }
 async function refreshSchSelect(){
   try{
-    const r=await fetch('/api/content');const items=await r.json();
+    const r=await fetch('/api/content_all');const items=await r.json();
     const sel=document.getElementById('sch-cnt-sel');
     if(!sel) return;
     sel.innerHTML='<option value="">— pilih konten —</option>';
@@ -1088,37 +1142,103 @@ async function applyMoTmpl(){const tc=document.querySelector('#mo-tmpl-p .tc2.se
   toast('Template diterapkan!','success');closeM('mo-tmpl');
 }
 
-// ── Background gradient FIXED ─────────────────────────────
+// ── Background & End Bar Logo ─────────────────────────────
+
+// Populate both media selects with image content from server
+let _mediaItems=[]; // cache
+async function refreshMediaList(){
+  try{
+    const r=await fetch('/api/content_all');
+    const all=await r.json();
+    _mediaItems=all.filter(i=>i.type==='image'&&parseInt(i.active,10)!==0);
+    ['bg-media-select','endlogo-media-select'].forEach(selId=>{
+      const sel=document.getElementById(selId);if(!sel)return;
+      const cur=sel.value;
+      // Keep first "none" option
+      while(sel.options.length>1) sel.remove(1);
+      _mediaItems.forEach(item=>{
+        const data=typeof item.data==='string'?JSON.parse(item.data||'{}'):(item.data||{});
+        const opt=document.createElement('option');
+        opt.value=data.url||'';
+        opt.dataset.name=item.title||'';
+        opt.textContent=item.title||'(tanpa nama)';
+        sel.appendChild(opt);
+      });
+      // Restore selection
+      if(cur) sel.value=cur;
+    });
+    toast(`${_mediaItems.length} gambar dimuat`,'info');
+  }catch(e){toast('Gagal load media','error')}
+}
+
+function previewBgSelect(sel){
+  const url=sel.value;
+  const name=sel.options[sel.selectedIndex]?.dataset?.name||'';
+  const prev=document.getElementById('bg-media-preview');
+  const img=document.getElementById('bg-media-preview-img');
+  const nm=document.getElementById('bg-media-preview-name');
+  if(url&&prev&&img){prev.style.display='block';img.src=url;if(nm)nm.textContent=name}
+  else if(prev){prev.style.display='none'}
+}
+function previewEndLogoSelect(sel){
+  const url=sel.value;
+  const name=sel.options[sel.selectedIndex]?.dataset?.name||'';
+  const prev=document.getElementById('endlogo-preview');
+  const img=document.getElementById('endlogo-preview-img');
+  const nm=document.getElementById('endlogo-preview-name');
+  if(url&&prev&&img){prev.style.display='block';img.src=url;if(nm)nm.textContent=name}
+  else if(prev){prev.style.display='none'}
+}
+
+async function applyBgFromSelect(){
+  const url=document.getElementById('bg-media-select')?.value||'';
+  const opacity=(parseFloat(document.getElementById('bg-opacity')?.value||40)/100).toFixed(2);
+  if(!url){toast('Pilih gambar dulu','warn');return}
+  const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({bg_image:url, bg_opacity:opacity, bg_gradient:''})});
+  const d=await r.json();
+  toast(d.success?'✓ Background diterapkan ke semua client!':'Gagal',d.success?'success':'error');
+}
+async function clearBg(){
+  const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({bg_image:'', bg_gradient:''})});
+  const d=await r.json();
+  document.getElementById('bg-media-select').value='';
+  document.getElementById('bg-media-preview').style.display='none';
+  toast(d.success?'✓ Background dihapus':'Gagal',d.success?'success':'error');
+}
+async function applyEndLogoFromSelect(){
+  const url=document.getElementById('endlogo-media-select')?.value||'';
+  const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({end_bar_logo:url})});
+  const d=await r.json();
+  toast(d.success?'✓ End Bar Logo diterapkan!':'Gagal',d.success?'success':'error');
+}
+async function clearEndLogo(){
+  const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({end_bar_logo:''})});
+  const d=await r.json();
+  document.getElementById('endlogo-media-select').value='';
+  document.getElementById('endlogo-preview').style.display='none';
+  toast(d.success?'✓ End Bar Logo dihapus':'Gagal',d.success?'success':'error');
+}
 async function applyBgOpacity(){
   const pct=parseFloat(document.getElementById('bg-opacity')?.value||40);
   const opacity=(pct/100).toFixed(2);
-  // Fetch current bg_image from server to send together
   const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({bg_opacity:opacity})});
   const d=await r.json();
-  toast(d.success?`✓ Transparansi ${pct.toFixed(0)}% diterapkan ke semua client!`:'Gagal',d.success?'success':'error');
+  toast(d.success?`✓ Transparansi ${pct.toFixed(0)}% diterapkan!`:'Gagal',d.success?'success':'error');
 }
 async function applyBgGradient(){
   const c1=document.getElementById('bg-c1').value;
   const c2=document.getElementById('bg-c2').value;
-  // Clear bg_image when gradient is applied
   const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({bg_gradient:`${c1},${c2}`, bg_image:''})});
   const d=await r.json();
+  document.getElementById('bg-media-select').value='';
+  document.getElementById('bg-media-preview').style.display='none';
   toast(d.success?'✓ Gradient diterapkan ke semua client!':'Gagal',d.success?'success':'error');
-}
-async function uploadBg(inp){
-  const fd=new FormData();fd.append('file',inp.files[0]);
-  toast('Mengupload background...','info');
-  const r=await fetch('/upload',{method:'POST',body:fd});const d=await r.json();
-  if(d.success){
-    // Send bg_image + current opacity together so client updates in one event
-    const opacity=(parseFloat(document.getElementById('bg-opacity')?.value||40)/100).toFixed(2);
-    const r2=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({bg_image:d.url, bg_opacity:opacity, bg_gradient:''})});
-    const d2=await r2.json();
-    toast(d2.success?'✓ Background diterapkan ke semua client!':'Gagal',d2.success?'success':'error');
-  } else toast('Upload gagal','error');
 }
 
 // ── Client ────────────────────────────────────────────────

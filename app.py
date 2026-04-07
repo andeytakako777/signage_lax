@@ -79,7 +79,7 @@ def init_db():
         'rss_speed':'60','custom_rss':'https://www.antaranews.com/rss/terkini.xml',
         'ticker_speed':'80','emergency_api_url':'','twitter_widget':'','facebook_page':'',
         'install_date': datetime.datetime.now().isoformat(),
-        'clock_color':'#00d4ff','clock_format':'HH:mm','bg_opacity':'0.4','ticker_source':'rss_url','running_text':'','ticker_show_rss_url':'1','ticker_show_custom_rss':'0','ticker_show_running':'0',
+        'clock_color':'#00d4ff','clock_format':'HH:mm','bg_opacity':'0.4','ticker_source':'rss_url','running_text':'','ticker_show_rss_url':'1','ticker_show_custom_rss':'0','ticker_show_running':'0','end_bar_logo':'',
     }
     for k,v in defaults.items():
         db.execute("INSERT OR IGNORE INTO settings (key,value) VALUES (?,?)",(k,v))
@@ -239,9 +239,34 @@ def admin_dashboard():
         })
 
 # ─── RSS Proxy — server-side fetch to parse media:description ────────────────
+@app.route('/api/weather_proxy')
+def api_weather_proxy():
+    import urllib.request, json as _json
+    city = request.args.get('city','Jakarta').strip() or 'Jakarta'
+    country = request.args.get('country','ID').strip() or 'ID'
+    try:
+        url = f'https://wttr.in/{urllib.parse.quote(city)}?format=j1'
+        req = urllib.request.Request(url, headers={'User-Agent':'LAXSignage/1.2'})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            d = _json.loads(resp.read())
+        cur = d['current_condition'][0]
+        desc_raw = (cur['weatherDesc'][0]['value'] or '').lower()
+        icon = ('⛈️' if 'thunder' in desc_raw else
+                '🌧️' if ('rain' in desc_raw or 'drizzle' in desc_raw) else
+                '⛅' if ('cloud' in desc_raw or 'overcast' in desc_raw) else
+                '🌡️' if int(cur.get('temp_C',25)) > 34 else '☀️')
+        return jsonify({'success':True,
+            'temp': cur['temp_C']+'°C',
+            'desc': (cur['weatherDesc'][0]['value'] or '')[:18],
+            'icon': icon,
+            'city': city,
+            'country': country})
+    except Exception as e:
+        return jsonify({'success':False,'error':str(e),'temp':'--°C','desc':'--','icon':'🌤️','city':city,'country':country})
+
 @app.route('/api/rss_proxy', methods=['GET'])
 def api_rss_proxy():
-    import urllib.request
+    import urllib.request, urllib.parse
     import xml.etree.ElementTree as ET
     url = request.args.get('url','')
     if not url:
@@ -334,6 +359,14 @@ def api_yt_duration():
 def api_get_content():
     db=get_db()
     rows=db.execute("SELECT * FROM content WHERE active=1 ORDER BY sort_order,created DESC").fetchall()
+    db.close()
+    return jsonify([dict(r) for r in rows])
+
+@app.route('/api/content_all',methods=['GET'])
+@admin_required
+def api_get_content_all():
+    db=get_db()
+    rows=db.execute("SELECT * FROM content ORDER BY sort_order,created DESC").fetchall()
     db.close()
     return jsonify([dict(r) for r in rows])
 
@@ -475,6 +508,13 @@ def api_register():
         return jsonify({'success':True,'message':'✓ Registrasi berhasil! Lisensi aktif permanen.'})
     return jsonify({'success':False,'message':'Kode registrasi tidak valid!'})
 
+@app.route('/api/settings_get')
+@admin_required
+def api_get_settings():
+    keys = request.args.get('keys','').split(',')
+    result = {k.strip(): get_setting(k.strip(),'') for k in keys if k.strip()}
+    return jsonify(result)
+
 @app.route('/api/settings',methods=['POST'])
 @admin_required
 def api_save_settings():
@@ -579,7 +619,11 @@ def on_client_register(data):
         'ticker_speed':get_setting('ticker_speed','80'),
         'ticker_show_rss_url':get_setting('ticker_show_rss_url','1'),
         'ticker_show_custom_rss':get_setting('ticker_show_custom_rss','0'),
-        'ticker_show_running':get_setting('ticker_show_running','0')})
+        'ticker_show_running':get_setting('ticker_show_running','0'),
+        'stock_symbols':get_setting('stock_symbols','BBCA,TLKM,ASII,BMRI'),
+        'weather_city':get_setting('weather_city','Jakarta'),
+        'weather_country':get_setting('weather_country','ID'),
+        'end_bar_logo':get_setting('end_bar_logo','')})
 
 @socketio.on('client_heartbeat')
 def on_heartbeat(data):
