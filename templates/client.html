@@ -16,7 +16,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#060d1a;font-family:
 /* ── Players ── */
 #img-player{width:100%;height:100%;object-fit:contain;display:none}
 #video-player{width:100%;height:100%;object-fit:contain;display:none;background:#000}
-#yt-container{width:100%;height:100%;display:none;position:relative;background:#000;overflow:hidden}
+#yt-container{width:200%;height:200%;display:none;position:relative;background:#000;overflow:hidden}
 #yt-container iframe{width:100%;height:100%;border:none;pointer-events:none}
 #iframe-player{width:100%;height:100%;border:none;display:none;background:#000}
 #text-player{display:none;width:100%;height:100%;align-items:center;justify-content:center;padding:4%;text-align:center;flex-direction:column}
@@ -31,13 +31,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:#060d1a;font-family:
 
 /* ── Bottom bar: 9.5% tinggi, di atas ticker 8% ── */
 #bottom-bar{position:absolute;left:0;right:0;bottom:8%;height:9.5%;z-index:50;
-  background:linear-gradient(90deg,rgba(6,13,26,.97),rgba(10,22,40,.97));
+  background:linear-gradient(90deg,rgba(6,13,26,.37),rgba(10,22,40,.37));
   border-top:1px solid rgba(0,153,255,.3);display:flex;align-items:stretch;
   box-shadow:0 -0.3vh 2vh rgba(0,0,0,.8)}
-#bar-logo{width:9%;flex-shrink:0;padding:.5% 1%;border-right:1px solid rgba(0,153,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,153,255,.04)}
+#bar-logo{width:11.08%;flex-shrink:0;padding:.5% 1%;border-right:1px solid rgba(0,153,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,153,255,.04)}
 #bar-logo img{height:55%;max-height:4vh}
 #bar-logo .brand{font-size:.55vw;letter-spacing:.1vw;color:rgba(0,153,255,.5);margin-top:4%;font-weight:600}
-#bar-datetime{width:14%;flex-shrink:0;padding:.5% 1%;border-right:1px solid rgba(0,153,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#bar-datetime{width:14%;flex-shrink:0;padding:.5% 1%;border-right:1px solid rgba(0,153,255,.2);display:flex;align-items:center;justify-content:center}
 #bar-time{font-family:'Orbitron',sans-serif;font-size:2.1vw;font-weight:700;color:#00d4ff;line-height:1;letter-spacing:.2vw}
 #bar-ampm{font-family:'Orbitron',sans-serif;font-size:1.1vw;font-weight:700;color:#00d4ff;opacity:.7;letter-spacing:.1vw;min-height:1.3vw}
 #bar-date{font-size:.7vw;color:rgba(200,220,255,.45);margin-top:2%;text-align:center}
@@ -243,7 +243,7 @@ body.layout-vertical #zone-vertical{display:flex}
       </div>
     </div>
     <div id="bar-end-logo" style="flex-shrink:0;width:0;overflow:hidden;border-left:0px solid rgba(0,153,255,.2);display:flex;align-items:center;justify-content:center;transition:width .4s ease,border .4s ease;background:rgba(0,153,255,.04)">
-      <img id="bar-end-logo-img" src="" alt="" style="height:70%;max-height:5vh;object-fit:contain;display:none">
+      <img id="bar-end-logo-img" src="" alt="" style="width:100%;object-fit:contain;display:none">
     </div>
   </div>
 
@@ -698,7 +698,7 @@ function applyStockBarBg(){
   const hasBg=settings.bg_image&&settings.bg_image.trim()!=='';
   const hasGrad=settings.bg_gradient&&settings.bg_gradient.trim()!=='';
   if(hasBg){
-    bar.style.backgroundImage=`url(${settings.bg_image})`;
+    // bar.style.backgroundImage=`url(${settings.bg_image})`;
     bar.style.backgroundSize='cover';
     bar.style.backgroundPosition='center';
     bar.style.backgroundRepeat='no-repeat';

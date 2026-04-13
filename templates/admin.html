@@ -58,7 +58,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 .dt tr:hover td{background:rgba(0,153,255,.04)}
 .bge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
 .b-on{background:rgba(0,230,118,.15);color:var(--ok);border:1px solid rgba(0,230,118,.3)}
+.b-online{background:rgba(0,230,118,.15);color:var(--ok);border:1px solid rgba(0,230,118,.3)}
 .b-off{background:rgba(255,82,82,.15);color:var(--er);border:1px solid rgba(255,82,82,.3)}
+.b-offline{background:rgba(255,82,82,.15);color:var(--er);border:1px solid rgba(255,82,82,.3)}
 .b-ac{background:rgba(0,153,255,.15);color:var(--ac2);border:1px solid rgba(0,153,255,.3)}
 .b-in{background:rgba(120,120,120,.15);color:#888;border:1px solid rgba(120,120,120,.3)}
 .tab-c{display:none}.tab-c.active{display:block}
@@ -195,10 +197,10 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 </nav>
 
 <main class="main">
-<div class="topbar">
+<!-- <div class="topbar">
   <div class="ptitle">LAX <span>Digital Signage</span> <small style="font-size:11px;color:var(--tx2);font-weight:400">Admin</small></div>
   <button class="btn bw bsm" onclick="reloadAll()"><i class="fa fa-rotate"></i> Reload Semua</button>
-</div>
+</div> -->
 
 <!-- DASHBOARD -->
 <div id="tab-dashboard" class="tab-c active">
@@ -538,15 +540,15 @@ input[type=range]{width:100%;accent-color:var(--ac)}
 
 <!-- TEMPLATE LAYAR -->
 <div id="tab-template" class="tab-c">
-  <div style="margin-bottom:12px;font-size:12px;color:var(--tx2)"><i class="fa fa-info-circle" style="color:var(--ac)"></i> Template diterapkan per client. Pilih client → pilih template → terapkan.</div>
+  <!-- <div style="margin-bottom:12px;font-size:12px;color:var(--tx2)"><i class="fa fa-info-circle" style="color:var(--ac)"></i> Template diterapkan per client. Pilih client → pilih template → terapkan.</div> -->
   <!-- Saham IDX Preview -->
-  <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:9px 12px;background:rgba(0,153,255,.05);border:1px solid rgba(0,153,255,.18);border-radius:8px">
+  <!-- <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:9px 12px;background:rgba(0,153,255,.05);border:1px solid rgba(0,153,255,.18);border-radius:8px">
     <i class="fa fa-chart-line" style="color:var(--ac)"></i>
     <span style="font-size:10px;color:var(--tx2);font-weight:600;text-transform:uppercase;letter-spacing:1px">Saham IDX aktif:</span>
     <div id="tmpl-stock-preview" style="display:flex;gap:5px;flex-wrap:wrap;flex:1">
       <span style="font-size:10px;color:var(--tx2);font-style:italic">Membuka tab...</span>
     </div>
-  </div>
+  </div> -->
   <div class="g2">
     <div class="card"><div class="ch"><div class="ct"><i class="fa fa-desktop"></i> Pilih Client Target</div></div>
       <div class="cb">
@@ -568,7 +570,12 @@ input[type=range]{width:100%;accent-color:var(--ac)}
     <div class="card"><div class="ch"><div class="ct"><i class="fa fa-table-cells"></i> Pilih Template</div></div>
       <div class="cb"><div class="tg" id="tmpl-picker"></div>
         <button class="btn bp" style="margin-top:12px;width:100%" onclick="applyTemplate()"><i class="fa fa-check"></i> Terapkan</button>
+        <button class="btn bw bsm" onclick="reloadAll()"><i class="fa fa-rotate"></i> Reload Semua</button>
       </div>
+      <!-- <div class="topbar">
+        <div class="ptitle">LAX <span>Digital Signage</span> <small style="font-size:11px;color:var(--tx2);font-weight:400">Admin</small></div>
+        <button class="btn bw bsm" onclick="reloadAll()"><i class="fa fa-rotate"></i> Reload Semua</button>
+      </div> -->
     </div>
   </div>
   <!-- Background & End Bar Logo -->
@@ -851,8 +858,8 @@ const TEMPLATES=[
    prev:`<div style="width:100%;height:100%;background:#0a1628;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:2px;padding:2px"><div style="grid-row:1/3;background:rgba(0,153,255,.12);border-radius:2px;display:flex;align-items:center;justify-content:center"><div style="width:50%;height:50%;background:rgba(0,200,255,.12);border-radius:2px"></div></div><div style="background:rgba(0,80,160,.15);border-radius:2px"></div><div style="background:rgba(0,60,120,.12);border-radius:2px"></div></div>`},
   {id:'8zone',name:'8 Zona',desc:'8 konten serentak menyesuaikan layar',
    prev:`<div style="width:100%;height:100%;background:#0a1628;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:1.5px;padding:2px">${Array(8).fill(0).map((_,i)=>`<div style="background:rgba(0,${55+i*16},${110+i*9},.18);border-radius:2px"></div>`).join('')}</div>`},
-  {id:'horizontal',name:'Horizontal',desc:'Layout landscape TV lebar',
-   prev:`<div style="width:100%;height:100%;background:#0a1628;display:flex;gap:2px;padding:2px"><div style="flex:2;background:rgba(0,153,255,.12);border-radius:2px;display:flex;align-items:center;justify-content:center"><div style="width:60%;height:40%;background:rgba(0,200,255,.12);border-radius:2px"></div></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><div style="flex:1;background:rgba(0,80,160,.15);border-radius:2px"></div><div style="flex:1;background:rgba(0,60,120,.12);border-radius:2px"></div><div style="height:14px;background:rgba(0,102,204,.5);border-radius:2px"></div></div></div>`},
+  // {id:'horizontal',name:'Horizontal',desc:'Layout landscape TV lebar',
+  //  prev:`<div style="width:100%;height:100%;background:#0a1628;display:flex;gap:2px;padding:2px"><div style="flex:2;background:rgba(0,153,255,.12);border-radius:2px;display:flex;align-items:center;justify-content:center"><div style="width:60%;height:40%;background:rgba(0,200,255,.12);border-radius:2px"></div></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><div style="flex:1;background:rgba(0,80,160,.15);border-radius:2px"></div><div style="flex:1;background:rgba(0,60,120,.12);border-radius:2px"></div><div style="height:14px;background:rgba(0,102,204,.5);border-radius:2px"></div></div></div>`},
   {id:'vertical',name:'Vertical',desc:'Layout portrait display tegak',
    prev:`<div style="width:100%;height:100%;background:#0a1628;display:flex;flex-direction:column;gap:2px;padding:2px"><div style="flex:2;background:rgba(0,153,255,.12);border-radius:2px;display:flex;align-items:center;justify-content:center"><div style="width:40%;height:60%;background:rgba(0,200,255,.12);border-radius:2px"></div></div><div style="flex:1;display:flex;gap:2px"><div style="flex:1;background:rgba(0,80,160,.15);border-radius:2px"></div><div style="flex:1;background:rgba(0,60,120,.12);border-radius:2px"></div></div><div style="height:12px;background:rgba(0,102,204,.5);border-radius:2px"></div></div>`},
 ];
@@ -867,7 +874,8 @@ socket.on('content_added',item=>{
 });
 socket.on('content_deleted',d=>{document.getElementById('cgcard-'+d.id)?.remove()});
 socket.on('client_connected',c=>{upsertCl(c);upsertDashCl(c);updOnline();toast(`Client "${c.name}" online (${c.screen_width}×${c.screen_height})`,'success')});
-socket.on('client_heartbeat_ack',d=>{const r=document.getElementById('crow-c-'+d.id);if(r){const b=r.querySelector('.bge');if(b){b.className='bge b-on';b.textContent='online'}}updOnline()});
+socket.on('client_heartbeat_ack',d=>{const r=document.getElementById('crow-c-'+d.id);if(r){const b=r.querySelector('.bge');if(b){b.className='bge b-online';b.textContent='online'}}updOnline()});
+socket.on('client_disconnected',d=>{document.getElementById('dcl-'+d.id)?.remove();const r=document.getElementById('crow-c-'+d.id);if(r){const b=r.querySelector('.bge');if(b){b.className='bge b-offline';b.textContent='offline'}}updOnline();toast(`Client "${d.name||d.id}" offline`,'warn')});
 
 // ── Nav ───────────────────────────────────────────────────
 document.querySelectorAll('.nav-i[data-tab]').forEach(el=>el.addEventListener('click',()=>showTab(el.dataset.tab)));
@@ -896,7 +904,7 @@ function toast(msg,type='info'){
 }
 function openM(id){document.getElementById(id).classList.add('open')}
 function closeM(id){document.getElementById(id).classList.remove('open')}
-function updOnline(){document.getElementById('st-online').textContent=document.querySelectorAll('#clients-tb .b-on').length}
+function updOnline(){document.getElementById('st-online').textContent=document.querySelectorAll('#clients-tb .bge.b-online').length}
 
 // ── Content grid thumbnails ───────────────────────────────
 function initCgThumbs(){
@@ -1250,10 +1258,13 @@ function upsertCl(c){
 }
 function upsertDashCl(c){
   const g=document.getElementById('dash-cg');if(!g)return;
+  const isOnline=c.status==='online';
+  // Dashboard hanya tampilkan yang online
+  if(!isOnline){document.getElementById('dcl-'+c.id)?.remove();return;}
   let card=document.getElementById('dcl-'+c.id);
   if(!card){card=document.createElement('div');card.id='dcl-'+c.id;g.appendChild(card)}
   card.style.cssText='background:var(--sf2);border:1px solid var(--bd);border-radius:9px;padding:10px';
-  card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span class="bge b-${c.status}">${c.status}</span><span class="ssb">${c.screen_width||'?'}×${c.screen_height||'?'}</span></div><div style="font-weight:700;font-size:12px;margin-bottom:2px"><i class="fa fa-desktop" style="color:var(--ac)"></i> ${c.name}</div><div style="font-size:9.5px;color:var(--tx2);font-family:'JetBrains Mono'">${c.ip}</div><div style="font-size:9.5px;color:var(--tx2);margin-top:2px">Tmpl: <b style="color:var(--ac2)">${c.template||'ticker-bottom'}</b></div><div style="display:flex;gap:4px;margin-top:6px"><button class="btn bp bxs" onclick="reloadClient('${c.id}')"><i class="fa fa-rotate"></i></button><button class="btn bw bxs" onclick="openSetTmpl('${c.id}','${c.name}')"><i class="fa fa-table-cells"></i></button></div>`;
+  card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span class="bge b-online">ONLINE</span><span class="ssb">${c.screen_width||'?'}×${c.screen_height||'?'}</span></div><div style="font-weight:700;font-size:12px;margin-bottom:2px"><i class="fa fa-desktop" style="color:var(--ac)"></i> ${c.name}</div><div style="font-size:9.5px;color:var(--tx2);font-family:'JetBrains Mono'">${c.ip}</div><div style="font-size:9.5px;color:var(--tx2);margin-top:2px">Tmpl: <b style="color:var(--ac2)">${c.template||'ticker-bottom'}</b></div><div style="display:flex;gap:4px;margin-top:6px"><button class="btn bp bxs" onclick="reloadClient('${c.id}')"><i class="fa fa-rotate"></i></button><button class="btn bw bxs" onclick="openSetTmpl('${c.id}','${c.name}')"><i class="fa fa-table-cells"></i></button></div>`;
 }
 {% for c in clients %}upsertDashCl({id:'{{ c.id }}',name:{{ c.name|tojson }},ip:'{{ c.ip }}',status:'{{ c.status }}',volume:{{ c.volume }},screen_width:{{ c.screen_width or 0 }},screen_height:{{ c.screen_height or 0 }},template:'{{ c.template or 'ticker-bottom' }}'});{% endfor %}
 updOnline();

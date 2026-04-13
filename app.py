@@ -11,6 +11,9 @@ app = Flask(__name__)
 app.secret_key = os.urandom(24).hex()
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading')
 
+# Track socket sid -> client_id agar bisa set offline saat disconnect
+_sid_to_client = {}
+
 BASE_DIR = Path(__file__).parent
 DATA_DIR = BASE_DIR / "data"
 UPLOAD_DIR = BASE_DIR / "static" / "uploads"
@@ -594,6 +597,7 @@ def on_connect(): pass
 def on_client_register(data):
     cid=data.get('id',str(uuid.uuid4())); name=data.get('name','Client')
     ip=request.remote_addr; sw=data.get('screen_width',0); sh=data.get('screen_height',0)
+    _sid_to_client[request.sid] = cid  # simpan mapping sid -> client_id
     join_room('clients'); join_room(f'client_{cid}')
     db=get_db()
     existing=db.execute("SELECT template,volume FROM clients WHERE id=?",(cid,)).fetchone()
@@ -636,7 +640,15 @@ def on_heartbeat(data):
 def on_admin_connect(): join_room('admin_room')
 
 @socketio.on('disconnect')
-def on_disconnect(): pass
+def on_disconnect():
+    cid = _sid_to_client.pop(request.sid, None)
+    if cid:
+        db = get_db()
+        db.execute("UPDATE clients SET status='offline' WHERE id=?", (cid,))
+        db.commit()
+        row = db.execute("SELECT * FROM clients WHERE id=?", (cid,)).fetchone()
+        db.close()
+        socketio.emit('client_disconnected', dict(row) if row else {'id': cid}, room='admin_room')
 
 if __name__=='__main__':
     print("="*60); print("  LAX TEKNOLOGI INDONESIA DIGITAL SIGNAGE 1.2")
